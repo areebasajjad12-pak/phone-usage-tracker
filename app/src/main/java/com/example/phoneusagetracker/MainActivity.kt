@@ -44,6 +44,8 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -58,6 +60,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -97,7 +101,7 @@ class MainActivity : ComponentActivity() {
     }
 
     // Runs every time the app comes back to the screen,
-    // so it notices when I turn the permission on in Settings.
+    // so it notices when I turn the permission on or off in phone Settings.
     override fun onResume() {
         super.onResume()
         accessGranted = hasUsageAccess(this)
@@ -126,6 +130,35 @@ fun hasUsageAccess(context: Context): Boolean {
     }
 
     return mode == AppOpsManager.MODE_ALLOWED
+}
+
+// ---------- MY APP SETTINGS (saved on the phone) ----------
+
+// Holds the master switch and the list of hidden apps.
+// The values are saved in the phone's memory so they survive closing the app.
+// In the preview there is no saving (context is null).
+class SettingsState(context: Context?) {
+    private val prefs = context?.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
+
+    // true = the dashboard is on, false = tracking is paused
+    var trackingOn by mutableStateOf(prefs?.getBoolean("tracking_on", true) ?: true)
+        private set
+
+    // names of apps the user chose to hide from the dashboard
+    var hiddenApps by mutableStateOf<Set<String>>(
+        prefs?.getStringSet("hidden_apps", emptySet())?.toSet() ?: emptySet()
+    )
+        private set
+
+    fun setTracking(on: Boolean) {
+        trackingOn = on
+        prefs?.edit()?.putBoolean("tracking_on", on)?.apply()
+    }
+
+    fun setAppHidden(appName: String, hidden: Boolean) {
+        hiddenApps = if (hidden) hiddenApps + appName else hiddenApps - appName
+        prefs?.edit()?.putStringSet("hidden_apps", hiddenApps.toMutableSet())?.apply()
+    }
 }
 
 // ---------- COLORS (from the reference design) ----------
@@ -180,7 +213,7 @@ fun AppRoot(accessGranted: Boolean, onOpenSettings: () -> Unit) {
         )
         Screen.HOME -> {
             if (accessGranted) {
-                MainApp()
+                MainApp(onManagePermission = onOpenSettings)
             } else {
                 PermissionScreen(onOpenSettings = onOpenSettings)
             }
@@ -269,6 +302,60 @@ fun GlassField(
         ),
         modifier = Modifier.fillMaxWidth()
     )
+}
+
+// A see-through card used on the Settings screen
+@Composable
+fun GlassCard(content: @Composable () -> Unit) {
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = GlassFill),
+        border = BorderStroke(1.dp, GlassBorder),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            content()
+        }
+    }
+}
+
+// A title on the left and an on/off switch on the right
+@Composable
+fun SwitchRow(
+    title: String,
+    subtitle: String?,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                color = Color.White,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    color = TextSoft,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = NavyDark,
+                checkedTrackColor = Cyan,
+                uncheckedThumbColor = TextSoft,
+                uncheckedTrackColor = GlassFill,
+                uncheckedBorderColor = GlassBorder
+            )
+        )
+    }
 }
 
 // ---------- WELCOME SCREEN ----------
@@ -515,11 +602,16 @@ data class TabItem(val label: String, val emoji: String)
 val tabs = listOf(
     TabItem("Usage", "📱"),
     TabItem("Reports", "📊"),
-    TabItem("Student", "🎓")
+    TabItem("Student", "🎓"),
+    TabItem("Settings", "⚙️")
 )
 
 @Composable
-fun MainApp() {
+fun MainApp(onManagePermission: () -> Unit) {
+    val context = LocalContext.current
+    val inPreview = LocalInspectionMode.current
+    // In the real app the settings are saved on the phone; in the preview they are not
+    val settings = remember { SettingsState(if (inPreview) null else context) }
     var selectedTab by remember { mutableIntStateOf(0) }
 
     GradientBackground(brush = innerBrush) {
@@ -545,13 +637,30 @@ fun MainApp() {
             }
         ) { innerPadding ->
             when (selectedTab) {
-                0 -> UsageScreen(modifier = Modifier.padding(innerPadding))
+                0 -> {
+                    if (settings.trackingOn) {
+                        UsageScreen(
+                            apps = sampleApps.filter { it.name !in settings.hiddenApps },
+                            modifier = Modifier.padding(innerPadding)
+                        )
+                    } else {
+                        PausedScreen(
+                            onGoToSettings = { selectedTab = 3 },
+                            modifier = Modifier.padding(innerPadding)
+                        )
+                    }
+                }
                 1 -> ComingSoonScreen(
                     title = "Reports",
                     message = "Charts and weekly reports will appear here.",
                     modifier = Modifier.padding(innerPadding)
                 )
-                else -> StudentScreen(modifier = Modifier.padding(innerPadding))
+                2 -> StudentScreen(modifier = Modifier.padding(innerPadding))
+                else -> SettingsScreen(
+                    settings = settings,
+                    onManagePermission = onManagePermission,
+                    modifier = Modifier.padding(innerPadding)
+                )
             }
         }
     }
@@ -560,39 +669,76 @@ fun MainApp() {
 // ---------- USAGE SCREEN ----------
 
 @Composable
-fun UsageScreen(modifier: Modifier = Modifier) {
-    val apps = sampleApps.sortedByDescending { it.minutes }
-    val total = apps.sumOf { it.minutes }
-    val maxMinutes = apps.first().minutes
+fun UsageScreen(apps: List<AppUsage>, modifier: Modifier = Modifier) {
+    if (apps.isEmpty()) {
+        ComingSoonScreen(
+            title = "Nothing to show",
+            message = "All apps are hidden. Turn some on in Settings.",
+            modifier = modifier
+        )
+    } else {
+        val sorted = apps.sortedByDescending { it.minutes }
+        val total = sorted.sumOf { it.minutes }
+        val maxMinutes = sorted.first().minutes
 
-    LazyColumn(
+        LazyColumn(
+            modifier = modifier
+                .fillMaxSize()
+                .statusBarsPadding(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            item {
+                Text(
+                    text = "Today",
+                    color = Color.White,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            item { TotalCard(totalMinutes = total, topApp = sorted.first().name) }
+            item {
+                Text(
+                    text = "Your apps",
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
+            items(sorted) { app ->
+                AppRow(app = app, fraction = app.minutes.toFloat() / maxMinutes)
+            }
+        }
+    }
+}
+
+// Shown on the Usage tab when the master switch is off
+@Composable
+fun PausedScreen(onGoToSettings: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
         modifier = modifier
             .fillMaxSize()
-            .statusBarsPadding(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(28.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        item {
-            Text(
-                text = "Today",
-                color = Color.White,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
-        }
-        item { TotalCard(totalMinutes = total, topApp = apps.first().name) }
-        item {
-            Text(
-                text = "Your apps",
-                color = Color.White,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 8.dp)
-            )
-        }
-        items(apps) { app ->
-            AppRow(app = app, fraction = app.minutes.toFloat() / maxMinutes)
-        }
+        Text(text = "⏸️", style = MaterialTheme.typography.displayMedium)
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = "Tracking is paused",
+            color = Color.White,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "Your usage is hidden while tracking is off. Turn it back on in Settings.",
+            color = TextSoft,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        GradientButton(text = "Go to Settings", onClick = onGoToSettings)
     }
 }
 
@@ -684,6 +830,86 @@ fun AppRow(app: AppUsage, fraction: Float) {
                         .height(10.dp)
                         .clip(RoundedCornerShape(50))
                         .background(app.color)
+                )
+            }
+        }
+    }
+}
+
+// ---------- SETTINGS TAB ----------
+
+@Composable
+fun SettingsScreen(
+    settings: SettingsState,
+    onManagePermission: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Text(
+                text = "Settings",
+                color = Color.White,
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        // Master switch
+        item {
+            GlassCard {
+                SwitchRow(
+                    title = "Track my app usage",
+                    subtitle = "When off, the dashboard is paused and hidden.",
+                    checked = settings.trackingOn,
+                    onChange = { settings.setTracking(it) }
+                )
+            }
+        }
+
+        // Real Android permission
+        item {
+            GlassCard {
+                Text(
+                    text = "Phone permission",
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Android keeps the real Usage Access switch. " +
+                            "To turn it off completely, open the phone settings.",
+                    color = TextSoft,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                GradientButton(text = "Manage in phone settings", onClick = onManagePermission)
+            }
+        }
+
+        // One switch per app
+        item {
+            Text(
+                text = "Apps to show",
+                color = Color.White,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+        }
+        items(sampleApps) { app ->
+            GlassCard {
+                SwitchRow(
+                    title = app.name,
+                    subtitle = null,
+                    checked = app.name !in settings.hiddenApps,
+                    onChange = { show -> settings.setAppHidden(app.name, !show) }
                 )
             }
         }
@@ -809,7 +1035,7 @@ fun SignupPreview() {
 @Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "4 Dashboard")
 @Composable
 fun DashboardPreview() {
-    AppTheme { MainApp() }
+    AppTheme { MainApp(onManagePermission = {}) }
 }
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "5 Student tab")
@@ -820,7 +1046,20 @@ fun StudentPreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "6 Permission")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "6 Settings tab")
+@Composable
+fun SettingsPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            SettingsScreen(
+                settings = remember { SettingsState(null) },
+                onManagePermission = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "7 Permission")
 @Composable
 fun PermissionPreview() {
     AppTheme { PermissionScreen(onOpenSettings = {}) }
