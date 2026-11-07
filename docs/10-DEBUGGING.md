@@ -1,0 +1,32 @@
+# Debugging
+
+## The routine
+1. Read the first red line, not the last.
+2. In build output look for lines starting with `e:` or the text under "What went wrong".
+3. Send Claude: the error text or screenshot, what you expected, what happened.
+4. Ask for the root cause before any fix. Make the smallest fix.
+5. Never rewrite working code.
+
+## Problems we hit and fixes
+| Problem | Cause | Fix |
+|---------|-------|-----|
+| Line 1 said `Dpackage ...` | A stray letter typed into the editor | Press Backspace. Do not type in code files unless told. |
+| Documents named `.md` opened as unreadable text | They were saved as PDFs (Chrome print) with a `.md` name | Rename to `.pdf`, and create real `.md` text files in Android Studio |
+| `git add.` did nothing | Missing space | Type `git add .` |
+| `git push` said remote rejected | One-time problem on GitHub's side | Run `git status`, then `git push` again |
+| Laptop did not see the phone over USB | Cable or port: "USB device not recognized" | Try the original cable and another port, restart both, or use wireless |
+| "No target device found" | The wireless debugging port changed | Reconnect with the current port |
+| Pairing worked but Android Studio could not connect | Pairing port differs from connect port | Use `adb connect` with the port from the main Wireless debugging page |
+| `adb` is not recognized in the terminal | adb is not on the path | Use the full path `D:\Documents\platform-tools\adb.exe` |
+| `installDebug` failed: could not find build of variant that supports density -1 | Phone info not read over Wi-Fi | Install the APK file by sending it to the phone |
+| New Kotlin files showed red errors and the build failed | Files were created outside the source folder | Move them into `app/src/main/java/com/example/phoneusagetracker` (select, press F6) |
+| Preview shows "No preview found" in MainActivity.kt | Previews live in `Previews.kt` | Open `Previews.kt` and refresh |
+| Preview blank after pasting code | Build not finished or an error | Build, read the `e:` lines, then refresh |
+| Yellow "deprecated" warning on `unsafeCheckOpNoThrow` | Old Android function | Harmless, ignore |
+
+## Useful commands
+```
+.\gradlew.bat assembleDebug
+git status
+& "D:\Documents\platform-tools\adb.exe" devices
+```
