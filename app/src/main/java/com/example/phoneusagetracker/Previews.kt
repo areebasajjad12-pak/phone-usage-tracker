@@ -45,6 +45,7 @@ fun SettingsPreview() {
         GradientBackground(brush = innerBrush) {
             SettingsScreen(
                 settings = remember { SettingsState(null) },
+                apps = sampleApps,
                 onManagePermission = {}
             )
         }

@@ -1,7 +1,9 @@
 package com.example.phoneusagetracker
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,9 +30,12 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +47,9 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // ---------- MAIN APP WITH BOTTOM MENU ----------
 
@@ -61,6 +69,25 @@ fun MainApp(onManagePermission: () -> Unit) {
     // In the real app the settings are saved on the phone; in the preview they are not
     val settings = remember { SettingsState(if (inPreview) null else context) }
     var selectedTab by remember { mutableIntStateOf(0) }
+
+    // The apps used today. The preview shows sample apps, the real app shows real ones.
+    var apps by remember { mutableStateOf(if (inPreview) sampleApps else emptyList<AppUsage>()) }
+    var loading by remember { mutableStateOf(!inPreview) }
+    val scope = rememberCoroutineScope()
+
+    // Reads today's usage in the background, then updates the screen
+    val refresh: () -> Unit = {
+        scope.launch {
+            loading = true
+            apps = withContext(Dispatchers.IO) { loadTodayUsage(context) }
+            loading = false
+        }
+    }
+
+    // Load once when the dashboard opens
+    LaunchedEffect(Unit) {
+        if (!inPreview) refresh()
+    }
 
     GradientBackground(brush = innerBrush) {
         Scaffold(
@@ -88,7 +115,9 @@ fun MainApp(onManagePermission: () -> Unit) {
                 0 -> {
                     if (settings.trackingOn) {
                         UsageScreen(
-                            apps = sampleApps.filter { it.name !in settings.hiddenApps },
+                            apps = apps.filter { it.packageName !in settings.hiddenApps },
+                            loading = loading,
+                            onRefresh = refresh,
                             modifier = Modifier.padding(innerPadding)
                         )
                     } else {
@@ -106,6 +135,7 @@ fun MainApp(onManagePermission: () -> Unit) {
                 2 -> StudentScreen(modifier = Modifier.padding(innerPadding))
                 else -> SettingsScreen(
                     settings = settings,
+                    apps = apps,
                     onManagePermission = onManagePermission,
                     modifier = Modifier.padding(innerPadding)
                 )
@@ -117,33 +147,66 @@ fun MainApp(onManagePermission: () -> Unit) {
 // ---------- USAGE TAB ----------
 
 @Composable
-fun UsageScreen(apps: List<AppUsage>, modifier: Modifier = Modifier) {
-    if (apps.isEmpty()) {
-        ComingSoonScreen(
-            title = "Nothing to show",
-            message = "All apps are hidden. Turn some on in Settings.",
-            modifier = modifier
-        )
-    } else {
-        val sorted = apps.sortedByDescending { it.minutes }
-        val total = sorted.sumOf { it.minutes }
-        val maxMinutes = sorted.first().minutes
+fun UsageScreen(
+    apps: List<AppUsage>,
+    loading: Boolean,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val sorted = apps.sortedByDescending { it.minutes }
+    val total = sorted.sumOf { it.minutes }
+    val maxMinutes = sorted.firstOrNull()?.minutes ?: 1
 
-        LazyColumn(
-            modifier = modifier
-                .fillMaxSize()
-                .statusBarsPadding(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item {
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // Title on the left, Refresh button on the right
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
                     text = "Today",
                     color = Color.White,
                     style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
                 )
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(GlassFill)
+                        .clickable(onClick = onRefresh)
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = if (loading) "Reading..." else "↻ Refresh",
+                        color = Cyan,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
+        }
+        if (sorted.isEmpty()) {
+            item {
+                GlassCard {
+                    Text(
+                        text = if (loading) {
+                            "Reading your usage..."
+                        } else {
+                            "Nothing to show yet. Use some apps, then tap Refresh. " +
+                                    "If you hid apps, turn them on in Settings."
+                        },
+                        color = TextSoft
+                    )
+                }
+            }
+        } else {
             item { TotalCard(totalMinutes = total, topApp = sorted.first().name) }
             item {
                 Text(
@@ -225,7 +288,7 @@ fun TotalCard(totalMinutes: Int, topApp: String) {
     }
 }
 
-// One row: colored circle with first letter, name, time, and a progress bar
+// One row: icon (or a colored circle with a letter), name, time, and a progress bar
 @Composable
 fun AppRow(app: AppUsage, fraction: Float) {
     Card(
@@ -236,19 +299,29 @@ fun AppRow(app: AppUsage, fraction: Float) {
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(app.color),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = app.name.first().toString(),
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium
+                if (app.icon != null) {
+                    Image(
+                        bitmap = app.icon,
+                        contentDescription = app.name,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
                     )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(app.color),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = app.name.first().toString(),
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
@@ -289,6 +362,7 @@ fun AppRow(app: AppUsage, fraction: Float) {
 @Composable
 fun SettingsScreen(
     settings: SettingsState,
+    apps: List<AppUsage>,
     onManagePermission: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -341,7 +415,7 @@ fun SettingsScreen(
             }
         }
 
-        // One switch per app
+        // One switch per app used today
         item {
             Text(
                 text = "Apps to show",
@@ -351,14 +425,23 @@ fun SettingsScreen(
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
-        items(sampleApps) { app ->
-            GlassCard {
-                SwitchRow(
-                    title = app.name,
-                    subtitle = null,
-                    checked = app.name !in settings.hiddenApps,
-                    onChange = { show -> settings.setAppHidden(app.name, !show) }
+        if (apps.isEmpty()) {
+            item {
+                Text(
+                    text = "Apps you use today will appear here.",
+                    color = TextSoft
                 )
+            }
+        } else {
+            items(apps.sortedBy { it.name.lowercase() }) { app ->
+                GlassCard {
+                    SwitchRow(
+                        title = app.name,
+                        subtitle = null,
+                        checked = app.packageName !in settings.hiddenApps,
+                        onChange = { show -> settings.setAppHidden(app.packageName, !show) }
+                    )
+                }
             }
         }
     }

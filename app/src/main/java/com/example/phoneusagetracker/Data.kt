@@ -5,10 +5,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 
-// ---------- FAKE SAMPLE DATA (real data comes later) ----------
+// ---------- ONE APP'S USAGE ----------
 
-data class AppUsage(val name: String, val minutes: Int, val color: Color)
+// packageName is the app's unique id on the phone (for example com.whatsapp).
+// For the sample apps below it is just the name.
+// icon is empty for sample apps, and filled with the real icon for real apps.
+data class AppUsage(
+    val name: String,
+    val minutes: Int,
+    val color: Color,
+    val packageName: String = name,
+    val icon: ImageBitmap? = null
+)
+
+// ---------- SAMPLE DATA (used by previews and the Student tab) ----------
 
 val sampleApps = listOf(
     AppUsage("Instagram", 130, Color(0xFFE1306C)),
@@ -43,7 +55,7 @@ class SettingsState(context: Context?) {
     var trackingOn by mutableStateOf(prefs?.getBoolean("tracking_on", true) ?: true)
         private set
 
-    // names of apps the user chose to hide from the dashboard
+    // ids (package names) of apps the user chose to hide from the dashboard
     var hiddenApps by mutableStateOf<Set<String>>(
         prefs?.getStringSet("hidden_apps", emptySet())?.toSet() ?: emptySet()
     )
@@ -54,8 +66,8 @@ class SettingsState(context: Context?) {
         prefs?.edit()?.putBoolean("tracking_on", on)?.apply()
     }
 
-    fun setAppHidden(appName: String, hidden: Boolean) {
-        hiddenApps = if (hidden) hiddenApps + appName else hiddenApps - appName
+    fun setAppHidden(appId: String, hidden: Boolean) {
+        hiddenApps = if (hidden) hiddenApps + appId else hiddenApps - appId
         prefs?.edit()?.putStringSet("hidden_apps", hiddenApps.toMutableSet())?.apply()
     }
 }
