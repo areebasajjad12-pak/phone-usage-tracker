@@ -1,54 +1,68 @@
 # Testing and QA
 
-## Every batch of changes
+## Every slice
 1. Save all files.
 2. Build: `.\gradlew.bat assembleDebug`, it must say BUILD SUCCESSFUL.
-3. Open `Previews.kt` and refresh. All 7 previews must show, with no red text.
-4. Compare with the last version: nothing should look broken.
+3. Open `Previews.kt`, refresh, and check the screens for red text or blank previews.
+4. Compare with the last version: nothing that worked should look broken.
 5. Commit and push.
-
-## Preview checklist
-- [ ] Welcome, Login, Create account look right
-- [ ] Dashboard shows total card and app rows
-- [ ] Student and Settings tabs show
-- [ ] Permission screen shows
 
 ## Phone test checklist (only when Reebi says she is ready)
 Install
 - [ ] The APK date is today and it installs over the old version
-- [ ] App opens without crashing
+- [ ] The app opens and shows the name Folio
 
-Permission flow
-- [ ] Without access: the permission screen shows
-- [ ] Open Settings leads to the Usage Access list
-- [ ] After turning it on and pressing Back, the dashboard shows
-- [ ] Turning it off in phone settings and reopening the app returns to the permission screen
+Login
+- [ ] Empty name or empty email shows an error and does not continue
+- [ ] An email without @ is rejected
+- [ ] A valid name and email continue
+- [ ] Log out returns to the welcome screen and the data is still there afterwards
 
-Settings
-- [ ] Master switch off shows "Tracking is paused"
-- [ ] Per-app switches hide and show apps
-- [ ] Switch positions are still the same after closing and reopening the app
-- [ ] Hiding every app shows "Nothing to show"
+Profile
+- [ ] Photo picker opens, the chosen photo shows on the card
+- [ ] Name, university, course, semester and bio show on the card
+- [ ] Email is not shown on the card face
+- [ ] Student ID stays hidden unless turned on
+- [ ] Everything is still there after closing and reopening the app
+- [ ] With no photo, the initials circle shows
 
-Real data (Version 1)
-- [ ] Top app matches what I know I used most
-- [ ] Total is close to the phone's own screen time
-- [ ] Apps with 0 minutes are hidden
-- [ ] Names and icons are real
-- [ ] Pull to refresh works
+Home
+- [ ] Tiles show real counts (projects, journal this week) and today's phone time
+- [ ] With nothing added, the tiles and card show a friendly empty state
+
+Projects
+- [ ] Add, edit and delete work, and the list is still there after reopening
+- [ ] A link opens in the browser, a link without http is rejected
+- [ ] Empty state shows when there are no projects
+
+Journal
+- [ ] Add, edit and delete work, newest first
+- [ ] Empty state shows when there are no entries
+
+Usage
+- [ ] Without Usage Access, the Usage tab explains and opens settings
+- [ ] After allowing it, real apps with icons show, most used first
+- [ ] Top app matches what I know I used most, total is close to the phone's own number
+- [ ] Revoking access in phone settings does not crash the app
+- [ ] Refresh works
+
+Settings (gear icon)
+- [ ] Tracking off pauses the Usage tab
+- [ ] Hidden apps stay hidden after reopening
+- [ ] Phone permission button opens Android's Usage Access page
+- [ ] Edit profile and Log out work
 
 Screen
-- [ ] Status bar and navigation bar icons are visible
-- [ ] Keyboard does not hide the login fields
-- [ ] Text is readable on the Vivo
-- [ ] Back button does not close the app by mistake
+- [ ] Status bar icons are visible
+- [ ] Keyboard does not cover the form fields
+- [ ] Back button behaves sensibly
 
 ## Before friends use it
 - [ ] Test on a second phone
 - [ ] Privacy explanation is accurate
 - [ ] No notification text is stored or uploaded
-- [ ] Google sign-in works for a test user (Version 5)
 - [ ] Instructions for installing the APK are written
+- [ ] Backup or export exists
 
 ## Bug template
 What I did, what I expected, what happened, screenshot, build date.

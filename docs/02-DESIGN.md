@@ -1,53 +1,56 @@
 # Design
 
-Style: dark, glassy, colorful. The look comes from a reference design Reebi shared (navy to bright blue glow, dark glass fields, blue to cyan buttons).
+Style: dark, glassy, colorful, from a reference design Reebi shared (navy to bright blue glow, dark glass fields, blue to cyan buttons). Folio keeps this look.
 
 ## Theme
-- Dark only (the whole app)
-- Status bar and navigation bar: transparent, white icons
+- Dark only. Status bar and navigation bar transparent with white icons.
 
 ## Colors (defined in Style.kt)
 | Name | Value | Use |
 |------|-------|-----|
 | NavyDark | #050B1F | Base background |
 | NavyMid | #0B2A8A | Gradient middle |
-| SkyGlow | #4FA3FF | Glow at the top of welcome and login |
-| BlueAccent | #6C8CFF | Gradient start, primary color |
+| SkyGlow | #4FA3FF | Glow at top of welcome and login |
+| BlueAccent | #6C8CFF | Gradient start, primary |
 | Cyan | #56E0E0 | Gradient end, links, switches, highlights |
 | GlassFill | white at 8% | Card and field background |
 | GlassBorder | white at 15% | Card and field outline |
 | TextSoft | #B8C4E6 | Secondary text |
 
-Backgrounds:
-- Glow (welcome, login, create account, permission): SkyGlow to NavyMid to NavyDark
-- Inner (dashboard tabs): #0A1A4A to NavyDark
-Buttons: blue to cyan horizontal gradient, dark text.
+Backgrounds: glow (welcome, login, create account) and a calmer inner gradient for the tabs.
+Buttons: blue to cyan gradient with dark text.
+
+## Navigation
+- Bottom bar with 5 tabs: Home, Projects, Journal, Usage, More.
+- Gear icon in the top right corner of the main screens opens Settings.
+- "+" add button on Projects and Journal.
 
 ## Screens
-1. Welcome: logo, small label, large headline with cyan word, short text, round arrow button
-2. Login: email, password, "Forgot Password?", Log in, "Create an account? Sign Up"
-3. Create account: full name, email, password, Continue, "Have an account? Log in"
-4. Permission: title, explanation, Open Settings
-5. Dashboard (4 bottom tabs):
-   - Usage: "Today", total card (blue to teal gradient), "Your apps" list
-   - Reports: placeholder
-   - Student: student card (blue to purple gradient) and activity rows
-   - Settings: master switch, phone permission button, per-app switches
+Existing (keep): Welcome, Login, Create account, Permission, Usage (dashboard with total card and app rows).
+
+New for Version 1:
+1. Home: profile card at the top, three tiles below, short empty hints if nothing is added yet.
+2. Edit profile: photo picker, name, university, course, semester, bio, email, optional student ID, Save.
+3. Projects list and Add/Edit project form (title, link, notes).
+4. Journal list (newest first) and Add/Edit entry form (title, text, date).
+5. Settings: edit profile, tracking switch, phone permission button, apps to show, log out.
+6. More: list with Achievements and Certificates (coming soon in Version 1).
+
+## Profile card
+- Gradient card (blue to purple), big round photo on the left or top, name in large bold text, university and course below, semester as a small chip, bio as one or two lines.
+- If there is no photo, show a circle with the initials.
 
 ## Components
-- `GradientBackground`, `BrandLogo`, `GradientButton`
-- `GlassField` (text field), `GlassCard`, `SwitchRow`
-- `TotalCard`, `AppRow` (colored circle, name, time, progress bar), `StudentCard`
-- `PausedScreen`, `ComingSoonScreen`
+Existing: `GradientBackground`, `BrandLogo`, `GradientButton`, `GlassField`, `GlassCard`, `SwitchRow`, `TotalCard`, `AppRow`, `PausedScreen`, `ComingSoonScreen`.
+New: `ProfileCard`, `StatTile`, `EmptyState`, `ItemCard` (for a project or journal entry), `TopBar` with title and gear, `AddButton`.
 
 ## Rules
-- Always give every Text an explicit color (cards do not set one for us).
-- Rounded corners: cards 20 dp, big cards 28 dp, buttons fully rounded.
-- Use real app icons in Version 1 instead of the first-letter circles.
-- Check changes in the Android Studio preview (Previews.kt) before building.
+- Every Text gets an explicit color.
+- Cards 20 dp corners, big cards 28 dp, buttons fully rounded.
+- No fake data in the real app. Previews use sample data only.
+- Every list shows an empty state when it has nothing.
+- Check every screen in the Android Studio preview before building.
+- Use the app name Folio in all visible text.
 
 ## Still to design
-- Reports tab charts
-- Notification history screen
-- Real student card fields
-- Empty and loading states
+- Achievements and Certificates screens, Subjects and timetable, study timer, reports and charts.

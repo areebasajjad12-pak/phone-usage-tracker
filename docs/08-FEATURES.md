@@ -1,13 +1,12 @@
 # Feature Development
 
-How features get built, one at a time. Each feature: goal, how, depends on, status.
-Order matters. Do not start a feature before the ones it depends on.
+How features get built, one at a time. Each feature has a goal, a way to build it, what it depends on, and a status.
 
 ## How we build a feature
 1. Add it to the PRD if it is new.
 2. Write the small tasks in TASKS.md.
 3. Build the screen with sample data and check the preview.
-4. Add the real logic.
+4. Add the real logic and the saving.
 5. Build, fix, commit, push.
 6. Test on the phone only when Reebi says she is ready.
 
@@ -15,41 +14,46 @@ Order matters. Do not start a feature before the ones it depends on.
 | Feature | Notes |
 |---------|-------|
 | Usage Access check and permission screen | Works on the Vivo |
-| Welcome, login, create account screens | Design only |
-| Dashboard with sample data | Total card, ranked app rows |
-| Student tab mock | Placeholder name, university, course |
-| Settings tab | Master switch, phone permission button, per-app switches (saved on the phone) |
-| Code split into six files | See 03-ARCHITECTURE.md |
+| Welcome, login, create account design | Login accepts empty fields (to fix) |
+| Settings: tracking switch, phone permission button, per-app switches | Becomes the gear icon screen |
+| Real usage reading with names, icons, Refresh | Needs a recheck with more app use |
+| Code split into separate files | See ARCHITECTURE |
 
-## Version 1: real usage (next)
+## Version 1: Folio foundation (next)
 | Feature | How | Depends on |
 |---------|-----|------------|
-| Read today's usage | `UsageRepository.kt` with UsageStatsManager, midnight to now | Usage Access |
-| Real names and icons | PackageManager, plus `<queries>` in the manifest | Read usage |
-| Sorting and totals | Sort descending, sum minutes | Read usage |
-| Connect to UI and Settings | Dashboard and switches use the real list | All above |
-| Refresh, loading, empty states | Pull to refresh | Connect to UI |
+| Rename to Folio | Display name and logo text only | None |
+| Login rules | Required name and valid email, saved as profile, log out | Storage |
+| Profile and photo | Edit form, photo picker, saved files | Storage |
+| Home card and tiles | `ProfileCard`, `StatTile`, real counts | Profile, Projects, Journal |
+| New navigation | 5 tabs and a gear icon | None |
+| Projects | List, add, edit, delete, open link | Storage |
+| Journal | List, add, edit, delete | Storage |
+| Usage tab | Move existing usage screen, show phone time on Home | Existing usage code |
+| Remove fake data | Sample data only in previews | All above |
 
-## Version 2: insights
-Today / 7 days / 30 days selector, most and least used cards, top 5 chart, "what am I using now" (the app in the foreground).
+## Version 2: Achievements and Certificates
+Same pattern as Projects. Fields: title, issuer, date, link, photo. Shown under the More tab.
 
-## Version 3: notifications
-Notification Access permission screen, `NotificationListenerService`, Room database, history grouped by app, unseen counts. No message text. Needs Vivo battery settings.
+## Version 3: Study life
+Subjects, assignments and deadlines with reminders, timetable, study timer (start and stop, minutes logged per subject).
 
-## Version 4: reminders
-Reminder when an app has unseen notifications, frequency and per-app settings, battery fixes.
+## Version 4: Insight
+Goals and streaks, weekly report comparing study minutes with phone minutes, usage time ranges and charts.
 
-## Version 5: student life and accounts
-Choose a backend, Google sign-in, online sync, student card with real fields, daily activity log (study, project, extra), reports. Optional link to the university attendance system.
+## Version 5: Accounts and sharing
+Google sign-in, backend, online sync, shareable portfolio page, friends and classmates.
 
-## Ideas not scheduled
-- Daily goals and streaks
-- Weekly report summary
-- Share a report with a friend (needs a privacy design first)
+## Later ideas
+- Notification history and unseen-message reminders (old plan)
+- App lock for the journal
+- Export and backup file
+- Link with the university attendance system
 
-## Definition of done (every feature)
+## Definition of done (every slice)
 - Builds with no errors
-- Looks right in the preview
-- Works on the phone (when testing round happens)
+- Looks right in the preview, with empty states
+- No fake data in the real app
+- Works on the phone (at the testing round)
 - Committed with a clear message
-- TASKS.md and these docs updated
+- TASKS and docs updated

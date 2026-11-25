@@ -1,43 +1,56 @@
 # Database
 
-Short for now. It grows with Versions 3 and 5.
+Version 1 stores everything on the phone. No online database yet.
 
-## Today (on the phone only)
-SharedPreferences file `app_settings`:
-| Key | Type | Meaning |
-|-----|------|---------|
-| `tracking_on` | true or false | Master switch for the dashboard |
-| `hidden_apps` | set of app names | Apps hidden from the dashboard |
+## Where
+| Data | Storage |
+|------|---------|
+| Profile | `profile.json` in the app's private folder |
+| Profile photo | Image file in the app's private folder, name saved in the profile |
+| Projects | `projects.json` |
+| Journal | `journal.json` |
+| Settings | SharedPreferences `app_settings`: `tracking_on`, `hidden_apps` |
+| Phone usage | Not stored. Read from Android each time. |
 
-Usage numbers are not stored. They are read from Android each time.
+## Profile
+| Field | Meaning |
+|-------|---------|
+| name | Full name (required) |
+| email | Required, valid format, not shown on the card face |
+| university | Text |
+| course | Text |
+| semester | Text, for example "Semester 5" |
+| bio | Short text |
+| studentId | Optional |
+| showStudentId | true or false, default false |
+| photoFile | File name of the saved photo, may be empty |
 
-## Version 3: local database (Room, on the phone)
-`notification_log`
-| Column | Meaning |
-|--------|---------|
-| id | Unique number |
-| package_name | Which app sent it |
-| app_name | Readable name |
-| posted_at | Time it arrived |
-| seen | Whether I opened it |
+## Project
+id, title (required), link (optional, must start with http), notes, createdAt.
 
-No title or message text is stored. Only counts and times.
+## Journal entry
+id, date, title (optional), text (required), createdAt.
+
+## Version 2 additions
+Achievement: id, title, issuer, date, link, photoFile.
+Certificate: id, title, issuer, date, link, photoFile.
+
+## Version 3 and 4 additions
+Subject: id, name, teacher, color.
+Assignment: id, subjectId, title, dueDate, done.
+StudySession: id, subjectId (optional), startedAt, minutes.
+Goal: id, title, target, period.
 
 ## Version 5: online database (proposal)
-Recommended backend: Supabase (Postgres). Not final until the backend is chosen (see 05-API.md).
+Recommended backend: Supabase (Postgres), not final.
+Tables: `profiles`, `projects`, `journal_entries`, `achievements`, `certificates`, `study_sessions`, `daily_usage` (user_id, device_id, date, package_name, app_name, minutes).
+Access rule (row-level security): each user reads and writes only rows with their own `user_id`.
+Photos go to cloud storage with the same private rule.
 
-| Table | Columns |
-|-------|---------|
-| `profiles` | id (same as the signed-in user), full_name, university, course, student_id, created_at |
-| `daily_usage` | user_id, device_id, date, package_name, app_name, minutes |
-| `activity_log` | user_id, date, category (study, project, extra), minutes, note |
-| `user_settings` | user_id, tracking_on, hidden_apps |
-
-Access rule (row-level security): every person can read and write only the rows where `user_id` is their own id.
-
-Multi-device note: Android reports usage per phone. Each phone uploads its own `daily_usage` with a `device_id`, and any signed-in device can read the totals.
+## Backup warning
+Phone-only data is lost if the app is uninstalled or the phone is lost. Until sync exists, add an export option (a file the user can save) before relying on it.
 
 ## Decisions waiting
-- Backend choice
-- Whether `hidden_apps` should sync or stay per device
-- How long to keep old usage rows
+- JSON files or Room for Version 1 (recommended: files)
+- Whether hidden apps sync across devices
+- How long to keep old usage rows online
