@@ -10,7 +10,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 // ---------- ONE APP'S USAGE ----------
 
 // packageName is the app's unique id on the phone (for example com.whatsapp).
-// For the sample apps below it is just the name.
 // icon is empty for sample apps, and filled with the real icon for real apps.
 data class AppUsage(
     val name: String,
@@ -20,20 +19,13 @@ data class AppUsage(
     val icon: ImageBitmap? = null
 )
 
-// ---------- SAMPLE DATA (used by previews and the Student tab) ----------
-
+// SAMPLE DATA: used by previews only, never shown in the real app
 val sampleApps = listOf(
     AppUsage("Instagram", 130, Color(0xFFE1306C)),
     AppUsage("WhatsApp", 105, Color(0xFF25A244)),
     AppUsage("YouTube", 55, Color(0xFFE53935)),
     AppUsage("Chrome", 40, Color(0xFF1E88E5)),
     AppUsage("Spotify", 25, Color(0xFF00A86B))
-)
-
-val sampleActivities = listOf(
-    AppUsage("Study", 180, Cyan),
-    AppUsage("Projects", 120, BlueAccent),
-    AppUsage("Extra activities", 45, Color(0xFFFFB74D))
 )
 
 // Turns 130 into "2h 10m"
@@ -45,17 +37,16 @@ fun formatMinutes(minutes: Int): String {
 
 // ---------- MY APP SETTINGS (saved on the phone) ----------
 
-// Holds the master switch and the list of hidden apps.
-// The values are saved in the phone's memory so they survive closing the app.
+// Holds the tracking switch and the list of hidden apps.
 // In the preview there is no saving (context is null).
 class SettingsState(context: Context?) {
     private val prefs = context?.getSharedPreferences("app_settings", Context.MODE_PRIVATE)
 
-    // true = the dashboard is on, false = tracking is paused
+    // true = the Usage tab is on, false = tracking is paused
     var trackingOn by mutableStateOf(prefs?.getBoolean("tracking_on", true) ?: true)
         private set
 
-    // ids (package names) of apps the user chose to hide from the dashboard
+    // ids (package names) of apps the user chose to hide
     var hiddenApps by mutableStateOf<Set<String>>(
         prefs?.getStringSet("hidden_apps", emptySet())?.toSet() ?: emptySet()
     )

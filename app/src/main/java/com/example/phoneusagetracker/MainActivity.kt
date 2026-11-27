@@ -11,20 +11,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 
-// Which screen the app is showing
-enum class Screen { WELCOME, LOGIN, SIGNUP, HOME }
-
 class MainActivity : ComponentActivity() {
 
-    // Remembers if Usage Access is on. The screen updates when this changes.
+    // Remembers if Usage Access is on. The Usage tab updates when this changes.
     private var accessGranted by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,7 +33,7 @@ class MainActivity : ComponentActivity() {
             AppTheme {
                 AppRoot(
                     accessGranted = accessGranted,
-                    onOpenSettings = {
+                    onOpenUsageSettings = {
                         startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
                     }
                 )
@@ -75,29 +70,4 @@ fun hasUsageAccess(context: Context): Boolean {
     }
 
     return mode == AppOpsManager.MODE_ALLOWED
-}
-
-// Decides which screen to show: Welcome -> Login / Create account -> Home
-@Composable
-fun AppRoot(accessGranted: Boolean, onOpenSettings: () -> Unit) {
-    var screen by remember { mutableStateOf(Screen.WELCOME) }
-
-    when (screen) {
-        Screen.WELCOME -> WelcomeScreen(onStart = { screen = Screen.LOGIN })
-        Screen.LOGIN -> LoginScreen(
-            onLogin = { screen = Screen.HOME },
-            onCreateAccount = { screen = Screen.SIGNUP }
-        )
-        Screen.SIGNUP -> SignupScreen(
-            onContinue = { screen = Screen.HOME },
-            onLogin = { screen = Screen.LOGIN }
-        )
-        Screen.HOME -> {
-            if (accessGranted) {
-                MainApp(onManagePermission = onOpenSettings)
-            } else {
-                PermissionScreen(onOpenSettings = onOpenSettings)
-            }
-        }
-    }
 }

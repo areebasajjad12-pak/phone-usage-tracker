@@ -6,6 +6,39 @@ import androidx.compose.ui.tooling.preview.Preview
 
 // These only show screens inside Android Studio. They are not part of the real app.
 
+private val previewProfile = Profile(
+    name = "Student Name",
+    email = "student@example.com",
+    university = "Your University",
+    course = "Your Course",
+    semester = "Semester 1",
+    bio = "A short line about me."
+)
+
+private val previewProjects = listOf(
+    Project(
+        id = "1",
+        title = "Sample project one",
+        description = "A short description of what this project does and why I built it.",
+        status = "In progress",
+        links = listOf(
+            ProjectLink("GitHub", "https://github.com/example/one"),
+            ProjectLink("Live demo", "https://example.com")
+        ),
+        tags = listOf("Kotlin", "Compose"),
+        startDate = "Oct 2026",
+        notes = "Still to do: finish the settings screen."
+    ),
+    Project(
+        id = "2",
+        title = "Sample project two",
+        description = "Another example.",
+        status = "Done",
+        tags = listOf("React", "Go")
+    ),
+    Project(id = "3", title = "Sample idea", status = "Idea")
+)
+
 @Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "1 Welcome")
 @Composable
 fun WelcomePreview() {
@@ -15,45 +48,133 @@ fun WelcomePreview() {
 @Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "2 Login")
 @Composable
 fun LoginPreview() {
-    AppTheme { LoginScreen(onLogin = {}, onCreateAccount = {}) }
+    AppTheme { LoginScreen(onLogin = { _, _ -> null }, onCreateAccount = {}) }
 }
 
 @Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "3 Create account")
 @Composable
 fun SignupPreview() {
-    AppTheme { SignupScreen(onContinue = {}, onLogin = {}) }
+    AppTheme { SignupScreen(onSubmit = { _, _, _ -> null }, onLogin = {}) }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "4 Dashboard")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "4 Home")
 @Composable
-fun DashboardPreview() {
-    AppTheme { MainApp(onManagePermission = {}) }
-}
-
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "5 Student tab")
-@Composable
-fun StudentPreview() {
+fun HomePreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) { StudentScreen() }
+        FolioApp(
+            state = remember { FolioState(null, previewProfile, previewProjects) },
+            accessGranted = true,
+            onOpenUsageSettings = {},
+            onLogout = {}
+        )
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "6 Settings tab")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "5 Edit profile")
 @Composable
-fun SettingsPreview() {
+fun EditProfilePreview() {
     AppTheme {
         GradientBackground(brush = innerBrush) {
-            SettingsScreen(
-                settings = remember { SettingsState(null) },
-                apps = sampleApps,
-                onManagePermission = {}
+            EditProfileScreen(
+                state = remember { FolioState(null, previewProfile) },
+                onBack = {}
             )
         }
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "7 Permission")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "6 Settings")
 @Composable
-fun PermissionPreview() {
-    AppTheme { PermissionScreen(onOpenSettings = {}) }
+fun SettingsPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            SettingsScreen(
+                state = remember { FolioState(null, previewProfile) },
+                settings = remember { SettingsState(null) },
+                apps = sampleApps,
+                onBack = {},
+                onEditProfile = {},
+                onManagePermission = {},
+                onLogout = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "7 Usage tab")
+@Composable
+fun UsageTabPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            UsageTab(
+                accessGranted = true,
+                trackingOn = true,
+                apps = sampleApps,
+                hiddenApps = emptySet(),
+                loading = false,
+                onRefresh = {},
+                onOpenUsageSettings = {},
+                onGoToSettings = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "8 Usage access needed")
+@Composable
+fun UsageAccessNeededPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            UsageAccessNeeded(onOpenSettings = {})
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "9 Projects list")
+@Composable
+fun ProjectsListPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            ProjectsTab(projects = previewProjects, onAdd = {}, onOpen = {})
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "10 Projects empty")
+@Composable
+fun ProjectsEmptyPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            ProjectsTab(projects = emptyList(), onAdd = {}, onOpen = {})
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "11 Project details")
+@Composable
+fun ProjectDetailPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            ProjectDetailScreen(
+                project = previewProjects.first(),
+                onBack = {},
+                onEdit = {},
+                onDelete = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "12 Project form")
+@Composable
+fun ProjectFormPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            ProjectFormScreen(
+                existing = null,
+                state = remember { FolioState(null, previewProfile) },
+                onDone = {}
+            )
+        }
+    }
 }

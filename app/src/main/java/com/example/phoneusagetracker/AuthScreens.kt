@@ -2,7 +2,6 @@ package com.example.phoneusagetracker
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +35,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 
+private val ErrorColor = Color(0xFFFF8A80)
+
 // ---------- WELCOME SCREEN ----------
 
 @Composable
@@ -51,16 +52,16 @@ fun WelcomeScreen(onStart: () -> Unit) {
             BrandLogo()
             Spacer(modifier = Modifier.weight(1f))
             Text(
-                text = "CONNECT YOUR DAY",
+                text = "YOUR PERSONAL STUDENT SPACE",
                 color = TextSoft,
                 style = MaterialTheme.typography.labelLarge
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = buildAnnotatedString {
-                    append("Know Your\n")
-                    withStyle(SpanStyle(color = Cyan)) { append("Time") }
-                    append("\nBetter!")
+                    append("Your Student\n")
+                    withStyle(SpanStyle(color = Cyan)) { append("Life") }
+                    append("\nin One Place!")
                 },
                 color = Color.White,
                 style = MaterialTheme.typography.displayMedium,
@@ -68,7 +69,7 @@ fun WelcomeScreen(onStart: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = "See which apps take your day, and keep your student life in one place.",
+                text = "Your profile, projects, journal and phone time, together in Folio.",
                 color = TextSoft
             )
             Spacer(modifier = Modifier.height(32.dp))
@@ -101,12 +102,17 @@ fun WelcomeScreen(onStart: () -> Unit) {
     }
 }
 
-// ---------- LOGIN SCREEN (design only: no real password check yet) ----------
+// ---------- LOGIN SCREEN ----------
+// onLogin returns an error message, or null when the login worked.
 
 @Composable
-fun LoginScreen(onLogin: () -> Unit, onCreateAccount: () -> Unit) {
+fun LoginScreen(
+    onLogin: (String, String) -> String?,
+    onCreateAccount: () -> Unit
+) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
 
     GradientBackground {
         Column(
@@ -129,7 +135,7 @@ fun LoginScreen(onLogin: () -> Unit, onCreateAccount: () -> Unit) {
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Please enter required details.", color = TextSoft)
+            Text(text = "Log in to your Folio.", color = TextSoft)
             Spacer(modifier = Modifier.height(28.dp))
             GlassField(email, { email = it }, "Email address")
             Spacer(modifier = Modifier.height(12.dp))
@@ -139,10 +145,22 @@ fun LoginScreen(onLogin: () -> Unit, onCreateAccount: () -> Unit) {
                 text = "Forgot Password?",
                 color = Cyan,
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.align(Alignment.End)
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .clickable {
+                        error = "There is no password recovery yet. " +
+                                "Reinstalling the app erases your data and lets you start again."
+                    }
             )
+            if (error != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(text = error ?: "", color = ErrorColor, textAlign = TextAlign.Center)
+            }
             Spacer(modifier = Modifier.height(24.dp))
-            GradientButton(text = "Log in", onClick = onLogin)
+            GradientButton(
+                text = "Log in",
+                onClick = { error = onLogin(email, password) }
+            )
             Spacer(modifier = Modifier.height(20.dp))
             Row {
                 Text(text = "Create an account? ", color = TextSoft)
@@ -157,13 +175,18 @@ fun LoginScreen(onLogin: () -> Unit, onCreateAccount: () -> Unit) {
     }
 }
 
-// ---------- CREATE ACCOUNT SCREEN (design only) ----------
+// ---------- CREATE ACCOUNT SCREEN ----------
+// onSubmit returns an error message, or null when the account was created.
 
 @Composable
-fun SignupScreen(onContinue: () -> Unit, onLogin: () -> Unit) {
+fun SignupScreen(
+    onSubmit: (String, String, String) -> String?,
+    onLogin: () -> Unit
+) {
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
 
     GradientBackground {
         Column(
@@ -187,7 +210,7 @@ fun SignupScreen(onContinue: () -> Unit, onLogin: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Add your details and set a password.",
+                text = "Your account stays on this phone. Choose a password of at least 6 characters.",
                 color = TextSoft,
                 textAlign = TextAlign.Center
             )
@@ -197,8 +220,15 @@ fun SignupScreen(onContinue: () -> Unit, onLogin: () -> Unit) {
             GlassField(email, { email = it }, "Email address")
             Spacer(modifier = Modifier.height(12.dp))
             GlassField(password, { password = it }, "Password", isPassword = true)
+            if (error != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(text = error ?: "", color = ErrorColor, textAlign = TextAlign.Center)
+            }
             Spacer(modifier = Modifier.height(24.dp))
-            GradientButton(text = "Continue", onClick = onContinue)
+            GradientButton(
+                text = "Continue",
+                onClick = { error = onSubmit(name, email, password) }
+            )
             Spacer(modifier = Modifier.height(20.dp))
             Row {
                 Text(text = "Have an account? ", color = TextSoft)
@@ -209,41 +239,6 @@ fun SignupScreen(onContinue: () -> Unit, onLogin: () -> Unit) {
                     modifier = Modifier.clickable(onClick = onLogin)
                 )
             }
-        }
-    }
-}
-
-// ---------- PERMISSION SCREEN ----------
-
-@Composable
-fun PermissionScreen(onOpenSettings: () -> Unit) {
-    GradientBackground {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(28.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "Allow Usage Access",
-                color = Color.White,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = "To show which apps you use the most, this app needs Usage Access. " +
-                        "Tap the button, find this app in the list, and turn it on. " +
-                        "Your data stays on your phone.",
-                color = TextSoft,
-                textAlign = TextAlign.Center
-            )
-            Spacer(modifier = Modifier.height(32.dp))
-            GradientButton(text = "Open Settings", onClick = onOpenSettings)
         }
     }
 }

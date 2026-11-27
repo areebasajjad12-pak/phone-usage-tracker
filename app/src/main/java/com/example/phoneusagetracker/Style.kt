@@ -95,7 +95,7 @@ fun BrandLogo() {
         }
         Spacer(modifier = Modifier.width(10.dp))
         Text(
-            text = "Phone Usage",
+            text = "Folio",
             color = Color.White,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold
