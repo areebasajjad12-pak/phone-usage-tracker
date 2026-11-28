@@ -117,6 +117,21 @@ fun FolioApp(
     val inPreview = LocalInspectionMode.current
     // In the real app the settings are saved on the phone; in the preview they are not
     val settings = remember { SettingsState(if (inPreview) null else context) }
+    // My journal entries (saved on the phone; the preview shows sample entries)
+    val journal = remember {
+        JournalState(
+            if (inPreview) null else context,
+            if (inPreview) sampleJournal else null
+        )
+    }
+    // My achievements and certificates
+    val credentials = remember {
+        CredentialState(
+            if (inPreview) null else context,
+            if (inPreview) sampleCredentials else null,
+            deleteImage = { name -> state.discardPhoto(name) }
+        )
+    }
 
     var selectedTab by remember { mutableIntStateOf(0) }
 
@@ -126,6 +141,14 @@ fun FolioApp(
     var showProjectForm by remember { mutableStateOf(false) }
     var openProjectId by remember { mutableStateOf<String?>(null) }
     var editingProjectId by remember { mutableStateOf<String?>(null) }
+    var showJournalForm by remember { mutableStateOf(false) }
+    var openJournalId by remember { mutableStateOf<String?>(null) }
+    var editingJournalId by remember { mutableStateOf<String?>(null) }
+    var showCredForm by remember { mutableStateOf(false) }
+    var openCredId by remember { mutableStateOf<String?>(null) }
+    var editingCredId by remember { mutableStateOf<String?>(null) }
+    // Which list the More tab is showing: achievements or certificates
+    var moreKind by remember { mutableStateOf(KIND_ACHIEVEMENT) }
 
     // Today's phone usage. The preview shows sample apps, the real app shows real ones.
     var apps by remember { mutableStateOf(if (inPreview) sampleApps else emptyList<AppUsage>()) }
@@ -149,17 +172,31 @@ fun FolioApp(
     }
 
     val openProject = state.projects.firstOrNull { it.id == openProjectId }
+    val openEntry = journal.entries.firstOrNull { it.id == openJournalId }
+    val openCred = credentials.items.firstOrNull { it.id == openCredId }
 
     // The phone's Back button closes the screens that open on top of the tabs
     if (!inPreview) {
         BackHandler(
-            enabled = showSettings || showEditProfile || showProjectForm || openProject != null
+            enabled = showSettings || showEditProfile || showProjectForm ||
+                    openProject != null || showJournalForm || openEntry != null ||
+                    showCredForm || openCred != null
         ) {
             if (showProjectForm) {
                 showProjectForm = false
                 editingProjectId = null
             } else if (openProject != null) {
                 openProjectId = null
+            } else if (showJournalForm) {
+                showJournalForm = false
+                editingJournalId = null
+            } else if (openEntry != null) {
+                openJournalId = null
+            } else if (showCredForm) {
+                showCredForm = false
+                editingCredId = null
+            } else if (openCred != null) {
+                openCredId = null
             } else if (showEditProfile) {
                 showEditProfile = false
             } else {
@@ -214,6 +251,53 @@ fun FolioApp(
                     openProjectId = null
                 }
             )
+        } else if (showJournalForm) {
+            JournalFormScreen(
+                existing = journal.entries.firstOrNull { it.id == editingJournalId },
+                journal = journal,
+                onDone = {
+                    showJournalForm = false
+                    editingJournalId = null
+                }
+            )
+        } else if (openEntry != null) {
+            JournalDetailScreen(
+                entry = openEntry,
+                onBack = { openJournalId = null },
+                onEdit = {
+                    editingJournalId = openEntry.id
+                    showJournalForm = true
+                },
+                onDelete = {
+                    journal.delete(openEntry.id)
+                    openJournalId = null
+                }
+            )
+        } else if (showCredForm) {
+            CredentialFormScreen(
+                existing = credentials.items.firstOrNull { it.id == editingCredId },
+                kind = moreKind,
+                state = state,
+                creds = credentials,
+                onDone = {
+                    showCredForm = false
+                    editingCredId = null
+                }
+            )
+        } else if (openCred != null) {
+            CredentialDetailScreen(
+                item = openCred,
+                loadImage = { name -> state.loadImage(name) },
+                onBack = { openCredId = null },
+                onEdit = {
+                    editingCredId = openCred.id
+                    showCredForm = true
+                },
+                onDelete = {
+                    credentials.delete(openCred.id)
+                    openCredId = null
+                }
+            )
         } else {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
@@ -246,7 +330,7 @@ fun FolioApp(
                     0 -> HomeTab(
                         state = state,
                         projectCount = state.projects.size,
-                        journalThisWeek = 0,
+                        journalThisWeek = journal.countLast7Days(),
                         phoneTimeText = phoneTimeText,
                         onEditProfile = { showEditProfile = true },
                         modifier = Modifier.padding(innerPadding)
@@ -261,9 +345,13 @@ fun FolioApp(
                         loadImage = { name -> state.loadImage(name) },
                         modifier = Modifier.padding(innerPadding)
                     )
-                    2 -> ComingSoonScreen(
-                        emoji = "📓",
-                        message = "Your journal will live here. Coming in the next update.",
+                    2 -> JournalTab(
+                        entries = journal.entries,
+                        onAdd = {
+                            editingJournalId = null
+                            showJournalForm = true
+                        },
+                        onOpen = { id -> openJournalId = id },
                         modifier = Modifier.padding(innerPadding)
                     )
                     3 -> UsageTab(
@@ -277,9 +365,16 @@ fun FolioApp(
                         onGoToSettings = { showSettings = true },
                         modifier = Modifier.padding(innerPadding)
                     )
-                    else -> ComingSoonScreen(
-                        emoji = "✨",
-                        message = "Achievements and certificates will appear here.",
+                    else -> MoreTab(
+                        items = credentials.items,
+                        kind = moreKind,
+                        onKindChange = { moreKind = it },
+                        onAdd = {
+                            editingCredId = null
+                            showCredForm = true
+                        },
+                        onOpen = { id -> openCredId = id },
+                        loadImage = { name -> state.loadImage(name) },
                         modifier = Modifier.padding(innerPadding)
                     )
                 }

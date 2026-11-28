@@ -178,3 +178,115 @@ fun ProjectFormPreview() {
         }
     }
 }
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "13 Journal list")
+@Composable
+fun JournalListPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            JournalTab(entries = sampleJournal, onAdd = {}, onOpen = {})
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "14 Journal empty")
+@Composable
+fun JournalEmptyPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            JournalTab(entries = emptyList(), onAdd = {}, onOpen = {})
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "15 Journal entry")
+@Composable
+fun JournalDetailPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            JournalDetailScreen(
+                entry = sampleJournal.first(),
+                onBack = {},
+                onEdit = {},
+                onDelete = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "16 Journal form")
+@Composable
+fun JournalFormPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            JournalFormScreen(
+                existing = null,
+                journal = remember { JournalState(null, sampleJournal) },
+                onDone = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "17 More: certificates")
+@Composable
+fun MoreCertificatesPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            MoreTab(
+                items = sampleCredentials,
+                kind = KIND_CERTIFICATE,
+                onKindChange = {},
+                onAdd = {},
+                onOpen = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "18 More: empty")
+@Composable
+fun MoreEmptyPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            MoreTab(
+                items = emptyList(),
+                kind = KIND_ACHIEVEMENT,
+                onKindChange = {},
+                onAdd = {},
+                onOpen = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "19 Certificate details")
+@Composable
+fun CredentialDetailPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            CredentialDetailScreen(
+                item = sampleCredentials.first(),
+                onBack = {},
+                onEdit = {},
+                onDelete = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "20 Certificate form")
+@Composable
+fun CredentialFormPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            CredentialFormScreen(
+                existing = null,
+                kind = KIND_CERTIFICATE,
+                state = remember { FolioState(null, previewProfile) },
+                creds = remember { CredentialState(null, sampleCredentials) },
+                onDone = {}
+            )
+        }
+    }
+}
