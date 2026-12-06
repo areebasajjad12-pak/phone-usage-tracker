@@ -2,6 +2,7 @@ package com.example.phoneusagetracker
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,14 +12,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -94,7 +97,7 @@ fun AppRoot(accessGranted: Boolean, onOpenUsageSettings: () -> Unit) {
     }
 }
 
-// ---------- THE MAIN APP: 5 tabs, top bar with a gear ----------
+// ---------- THE MAIN APP: 5 tabs, top bar with + and gear, floating bar ----------
 
 data class TabItem(val label: String, val emoji: String)
 
@@ -169,6 +172,26 @@ fun FolioApp(
     // Read usage when Usage Access is on (and again if it just got turned on)
     LaunchedEffect(accessGranted) {
         if (accessGranted) refresh()
+    }
+
+    // The four things the + button can start
+    val newProject: () -> Unit = {
+        editingProjectId = null
+        showProjectForm = true
+    }
+    val newEntry: () -> Unit = {
+        editingJournalId = null
+        showJournalForm = true
+    }
+    val newAchievement: () -> Unit = {
+        moreKind = KIND_ACHIEVEMENT
+        editingCredId = null
+        showCredForm = true
+    }
+    val newCertificate: () -> Unit = {
+        moreKind = KIND_CERTIFICATE
+        editingCredId = null
+        showCredForm = true
     }
 
     val openProject = state.projects.firstOrNull { it.id == openProjectId }
@@ -304,53 +327,49 @@ fun FolioApp(
                 containerColor = Color.Transparent,
                 topBar = {
                     TopBar(
-                        title = if (selectedTab == 0) "Folio" else tabs[selectedTab].label,
+                        onNewProject = newProject,
+                        onNewEntry = newEntry,
+                        onNewAchievement = newAchievement,
+                        onNewCertificate = newCertificate,
                         onGear = { showSettings = true }
                     )
                 },
                 bottomBar = {
-                    NavigationBar(containerColor = Color(0xCC050B1F)) {
-                        tabs.forEachIndexed { index, tab ->
-                            NavigationBarItem(
-                                selected = selectedTab == index,
-                                onClick = { selectedTab = index },
-                                icon = { Text(tab.emoji) },
-                                label = { Text(tab.label) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedTextColor = Cyan,
-                                    unselectedTextColor = TextSoft,
-                                    indicatorColor = Color(0x331E6BFF)
-                                )
-                            )
-                        }
-                    }
+                    FloatingBar(
+                        selected = selectedTab,
+                        onSelect = { selectedTab = it }
+                    )
                 }
             ) { innerPadding ->
                 when (selectedTab) {
                     0 -> HomeTab(
                         state = state,
-                        projectCount = state.projects.size,
-                        journalThisWeek = journal.countLast7Days(),
+                        projects = state.projects,
+                        entries = journal.entries,
+                        apps = visibleApps,
+                        accessGranted = accessGranted,
+                        trackingOn = settings.trackingOn,
                         phoneTimeText = phoneTimeText,
                         onEditProfile = { showEditProfile = true },
+                        onOpenProject = { id -> openProjectId = id },
+                        onOpenEntry = { id -> openJournalId = id },
+                        onSeeProjects = { selectedTab = 1 },
+                        onSeeJournal = { selectedTab = 2 },
+                        onSeeUsage = { selectedTab = 3 },
+                        onAddProject = newProject,
+                        onAddEntry = newEntry,
                         modifier = Modifier.padding(innerPadding)
                     )
                     1 -> ProjectsTab(
                         projects = state.projects,
-                        onAdd = {
-                            editingProjectId = null
-                            showProjectForm = true
-                        },
+                        onAdd = newProject,
                         onOpen = { id -> openProjectId = id },
                         loadImage = { name -> state.loadImage(name) },
                         modifier = Modifier.padding(innerPadding)
                     )
                     2 -> JournalTab(
                         entries = journal.entries,
-                        onAdd = {
-                            editingJournalId = null
-                            showJournalForm = true
-                        },
+                        onAdd = newEntry,
                         onOpen = { id -> openJournalId = id },
                         modifier = Modifier.padding(innerPadding)
                     )
@@ -383,9 +402,17 @@ fun FolioApp(
     }
 }
 
-// Title on the left, gear icon on the right
+// The bar at the top of every tab: + on the left, Folio in the middle, gear on the right
 @Composable
-fun TopBar(title: String, onGear: () -> Unit) {
+fun TopBar(
+    onNewProject: () -> Unit,
+    onNewEntry: () -> Unit,
+    onNewAchievement: () -> Unit,
+    onNewCertificate: () -> Unit,
+    onGear: () -> Unit
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -393,22 +420,123 @@ fun TopBar(title: String, onGear: () -> Unit) {
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // The + button and the menu that opens under it
+        Box {
+            Box(
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(GlassFill)
+                    .border(1.dp, GlassBorder, CircleShape)
+                    .clickable { menuOpen = true },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "+",
+                    color = Ink,
+                    style = MaterialTheme.typography.headlineSmall
+                )
+            }
+            DropdownMenu(
+                expanded = menuOpen,
+                onDismissRequest = { menuOpen = false },
+                modifier = Modifier.background(Color.White)
+            ) {
+                DropdownMenuItem(
+                    text = { Text(text = "📁  New project", color = Ink) },
+                    onClick = {
+                        menuOpen = false
+                        onNewProject()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(text = "📓  New journal entry", color = Ink) },
+                    onClick = {
+                        menuOpen = false
+                        onNewEntry()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(text = "🏆  New achievement", color = Ink) },
+                    onClick = {
+                        menuOpen = false
+                        onNewAchievement()
+                    }
+                )
+                DropdownMenuItem(
+                    text = { Text(text = "🎓  New certificate", color = Ink) },
+                    onClick = {
+                        menuOpen = false
+                        onNewCertificate()
+                    }
+                )
+            }
+        }
+
         Text(
-            text = title,
-            color = Color.White,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            text = "Folio",
+            color = Ink,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f)
         )
+
         Box(
             modifier = Modifier
                 .size(42.dp)
                 .clip(CircleShape)
                 .background(GlassFill)
+                .border(1.dp, GlassBorder, CircleShape)
                 .clickable(onClick = onGear),
             contentAlignment = Alignment.Center
         ) {
             Text(text = "⚙️")
+        }
+    }
+}
+
+// The floating pill at the bottom: the open tab is a dark capsule with its name
+@Composable
+fun FloatingBar(selected: Int, onSelect: (Int) -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(36.dp))
+                .background(Color(0xCCFFFFFF))
+                .border(1.dp, GlassBorder, RoundedCornerShape(36.dp))
+                .padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            tabs.forEachIndexed { index, tab ->
+                val active = index == selected
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(26.dp))
+                        .background(if (active) Ink else Color.Transparent)
+                        .clickable { onSelect(index) }
+                        .padding(horizontal = if (active) 14.dp else 10.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(text = tab.emoji)
+                    if (active) {
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = tab.label,
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
         }
     }
 }

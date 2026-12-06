@@ -22,7 +22,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,35 +34,39 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 
-// ---------- COLORS (from the reference design) ----------
+// ---------- COLORS: light pastel, frosted glass ----------
 
-val NavyDark = Color(0xFF050B1F)
-val NavyMid = Color(0xFF0B2A8A)
-val SkyGlow = Color(0xFF4FA3FF)
-val Cyan = Color(0xFF56E0E0)
-val BlueAccent = Color(0xFF6C8CFF)
-val GlassFill = Color(0x14FFFFFF)
-val GlassBorder = Color(0x26FFFFFF)
-val TextSoft = Color(0xFFB8C4E6)
+val Ink = Color(0xFF23262F)          // main text and dark buttons
+val TextSoft = Color(0xFF6B7280)     // secondary text
+val Cyan = Color(0xFF2E87A6)         // links and highlights (deep blue-teal, readable on pastel)
+val BlueAccent = Color(0xFF8C8FE0)   // periwinkle
+val NavyDark = Ink                   // old name, kept so older screens keep working
 
-// Glowing background for welcome / login / create account
-val glowBrush = Brush.verticalGradient(listOf(SkyGlow, NavyMid, NavyDark, NavyDark))
+val GlassFill = Color(0x99FFFFFF)    // frosted white card
+val GlassBorder = Color(0xCCFFFFFF)  // soft white outline
 
-// Calmer, darker background for the dashboard screens
-val innerBrush = Brush.verticalGradient(listOf(Color(0xFF0A1A4A), NavyDark))
+// The soft teal, lilac and pink background
+val pastelBrush = Brush.verticalGradient(
+    listOf(Color(0xFFC3DDE3), Color(0xFFD9D2EC), Color(0xFFF3D8E9))
+)
+val glowBrush = pastelBrush      // old names, same background
+val innerBrush = pastelBrush
 
-// Blue to cyan, used on buttons
-val accentBrush = Brush.horizontalGradient(listOf(BlueAccent, Cyan))
+// A soft lilac to sky gradient for small accents
+val accentBrush = Brush.horizontalGradient(
+    listOf(Color(0xFFB9A7E8), Color(0xFF8EC9DD))
+)
 
 @Composable
 fun AppTheme(content: @Composable () -> Unit) {
-    val colors = darkColorScheme(
-        primary = BlueAccent,
-        onPrimary = NavyDark,
-        background = NavyDark,
-        onBackground = Color.White,
-        surface = NavyDark,
-        onSurface = Color.White,
+    val colors = lightColorScheme(
+        primary = Ink,
+        onPrimary = Color.White,
+        background = Color(0xFFE9E4F3),
+        onBackground = Ink,
+        surface = Color.White,
+        onSurface = Ink,
+        surfaceVariant = Color(0xFFEFEAF7),
         onSurfaceVariant = TextSoft
     )
     MaterialTheme(colorScheme = colors, content = content)
@@ -71,7 +75,7 @@ fun AppTheme(content: @Composable () -> Unit) {
 // ---------- REUSABLE PIECES ----------
 
 @Composable
-fun GradientBackground(brush: Brush = glowBrush, content: @Composable () -> Unit) {
+fun GradientBackground(brush: Brush = pastelBrush, content: @Composable () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -91,18 +95,19 @@ fun BrandLogo() {
                 .background(accentBrush),
             contentAlignment = Alignment.Center
         ) {
-            Text("P", color = NavyDark, fontWeight = FontWeight.Bold)
+            Text("F", color = Ink, fontWeight = FontWeight.Bold)
         }
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = "Folio",
-            color = Color.White,
+            color = Ink,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold
         )
     }
 }
 
+// The main button: a dark pill with white text
 @Composable
 fun GradientButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
@@ -110,14 +115,14 @@ fun GradientButton(text: String, onClick: () -> Unit, modifier: Modifier = Modif
             .fillMaxWidth()
             .height(54.dp)
             .clip(RoundedCornerShape(27.dp))
-            .background(accentBrush)
+            .background(Ink)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
-            color = NavyDark,
-            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.titleMedium
         )
     }
@@ -137,25 +142,25 @@ fun GlassField(
         singleLine = true,
         visualTransformation = if (isPassword) PasswordVisualTransformation()
         else VisualTransformation.None,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = GlassFill,
-            unfocusedContainerColor = GlassFill,
-            focusedBorderColor = Cyan,
-            unfocusedBorderColor = GlassBorder,
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
-            cursorColor = Cyan
+            focusedContainerColor = Color(0xB3FFFFFF),
+            unfocusedContainerColor = Color(0x99FFFFFF),
+            focusedBorderColor = Ink,
+            unfocusedBorderColor = Color(0xCCFFFFFF),
+            focusedTextColor = Ink,
+            unfocusedTextColor = Ink,
+            cursorColor = Ink
         ),
         modifier = Modifier.fillMaxWidth()
     )
 }
 
-// A see-through card used on the Settings screen
+// A frosted white card
 @Composable
 fun GlassCard(content: @Composable () -> Unit) {
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = GlassFill),
         border = BorderStroke(1.dp, GlassBorder),
         modifier = Modifier.fillMaxWidth()
@@ -178,7 +183,7 @@ fun SwitchRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                color = Color.White,
+                color = Ink,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
@@ -195,11 +200,12 @@ fun SwitchRow(
             checked = checked,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = NavyDark,
-                checkedTrackColor = Cyan,
-                uncheckedThumbColor = TextSoft,
-                uncheckedTrackColor = GlassFill,
-                uncheckedBorderColor = GlassBorder
+                checkedThumbColor = Color.White,
+                checkedTrackColor = Ink,
+                checkedBorderColor = Color.Transparent,
+                uncheckedThumbColor = Color.White,
+                uncheckedTrackColor = Color(0x4D23262F),
+                uncheckedBorderColor = Color.Transparent
             )
         )
     }

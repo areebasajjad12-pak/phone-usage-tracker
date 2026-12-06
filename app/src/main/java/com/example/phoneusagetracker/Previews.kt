@@ -290,3 +290,29 @@ fun CredentialFormPreview() {
         }
     }
 }
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "21 Home empty")
+@Composable
+fun HomeEmptyPreview() {
+    AppTheme {
+        GradientBackground(brush = innerBrush) {
+            HomeTab(
+                state = remember { FolioState(null, previewProfile) },
+                projects = emptyList(),
+                entries = emptyList(),
+                apps = emptyList(),
+                accessGranted = false,
+                trackingOn = true,
+                phoneTimeText = "—",
+                onEditProfile = {},
+                onOpenProject = {},
+                onOpenEntry = {},
+                onSeeProjects = {},
+                onSeeJournal = {},
+                onSeeUsage = {},
+                onAddProject = {},
+                onAddEntry = {}
+            )
+        }
+    }
+}
