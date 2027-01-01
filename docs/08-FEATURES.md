@@ -1,6 +1,7 @@
 # Feature Development
 
 How features get built, one at a time. Each feature has a goal, a way to build it, what it depends on, and a status.
+Updated: 1 Jan 2027, to match the code.
 
 ## How we build a feature
 1. Add it to the PRD if it is new.
@@ -13,27 +14,27 @@ How features get built, one at a time. Each feature has a goal, a way to build i
 ## Done
 | Feature | Notes |
 |---------|-------|
-| Usage Access check and permission screen | Works on the Vivo |
-| Welcome, login, create account design | Login accepts empty fields (to fix) |
-| Settings: tracking switch, phone permission button, per-app switches | Becomes the gear icon screen |
-| Real usage reading with names, icons, Refresh | Needs a recheck with more app use |
-| Code split into separate files | See ARCHITECTURE |
+| Local account | Create account (name, valid email, password 6+), login checks email + password, salted SHA-256 hash, session remembered, log out |
+| Profile and photo | Edit form, photo picker, photo saved in app, initials fallback, optional student ID hidden by default |
+| Home | Profile card, complete-your-card prompt, tiles: projects, journal this week, phone time today |
+| Navigation | 5 tabs (Home, Projects, Journal, Usage, More), Settings from top bar, back handling |
+| Projects | List/empty state, detail, add/edit/delete, status, description, photo, tags, start date, notes, labelled links |
+| Journal | List newest first/empty state, detail, add/edit/delete, date, title, text, mood |
+| Usage | Usage Access permission screen, real usage with names and icons, most used first, Refresh, paused state, hidden apps |
+| Achievements and Certificates | More tab, list/empty state, detail, add/edit/delete, issuer, date, description, link, photo |
+| Settings | Edit profile, tracking switch, phone permission button, per-app show/hide, log out |
+| Previews | Around 20 previews in `Previews.kt`; sample data only in previews |
 
-## Version 1: Folio foundation (next)
-| Feature | How | Depends on |
+## Current slice: notebook redesign
+| Step | How | Depends on |
 |---------|-----|------------|
-| Rename to Folio | Display name and logo text only | None |
-| Login rules | Required name and valid email, saved as profile, log out | Storage |
-| Profile and photo | Edit form, photo picker, saved files | Storage |
-| Home card and tiles | `ProfileCard`, `StatTile`, real counts | Profile, Projects, Journal |
-| New navigation | 5 tabs and a gear icon | None |
-| Projects | List, add, edit, delete, open link | Storage |
-| Journal | List, add, edit, delete | Storage |
-| Usage tab | Move existing usage screen, show phone time on Home | Existing usage code |
-| Remove fake data | Sample data only in previews | All above |
+| Sync local theme work | Commit and push Android Studio changes | Reebi |
+| Theme tokens | Paper, ink, pastel card colours, hard shadows in one place | Synced code |
+| Usage screen | Notebook style, light first, then check preview/phone | Theme tokens |
+| Home, Projects, Journal, More, Settings | Same style, one screen at a time | Usage approved |
+| Dark version | Notebook style after dark | Light version approved |
 
-## Version 2: Achievements and Certificates
-Same pattern as Projects. Fields: title, issuer, date, link, photo. Shown under the More tab.
+Design rule: Folio must not feel plain or corporate. See `02-DESIGN.md`.
 
 ## Version 3: Study life
 Subjects, assignments and deadlines with reminders, timetable, study timer (start and stop, minutes logged per subject).
@@ -45,15 +46,17 @@ Goals and streaks, weekly report comparing study minutes with phone minutes, usa
 Google sign-in, backend, online sync, shareable portfolio page, friends and classmates.
 
 ## Later ideas
-- Notification history and unseen-message reminders (old plan)
+- Export and backup file (do before friends rely on the app)
+- Password reset for the local account
 - App lock for the journal
-- Export and backup file
+- Notification history and unseen-message reminders (old plan)
 - Link with the university attendance system
+- Real automated tests (today only template examples exist)
 
 ## Definition of done (every slice)
 - Builds with no errors
 - Looks right in the preview, with empty states
 - No fake data in the real app
 - Works on the phone (at the testing round)
-- Committed with a clear message
-- TASKS and docs updated
+- Committed with a clear message and pushed
+- TASKS and docs updated in the same slice

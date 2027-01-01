@@ -1,58 +1,62 @@
 # Architecture and Technical Requirements (TRD)
 
 Architecture says HOW the app is built. The technical requirements are at the end.
+Updated: 1 Jan 2027, to match the code in this repo.
 
 ## Stack
-Kotlin, Jetpack Compose with Material 3, Android Studio. No backend, no internet, no extra libraries in Version 1.
+Kotlin, Jetpack Compose with Material 3, Android Studio. One Android module (`app`). Minimum SDK 24, target/compile SDK 37, Java 11 compile options. No backend, no internet permission, no extra libraries beyond AndroidX/Compose. The only special permission is Usage Access (`PACKAGE_USAGE_STATS`), plus a `<queries>` block so the app can see launcher app names and icons.
 
-## Existing code files
+## Code files
 All in `app/src/main/java/com/example/phoneusagetracker/`:
 | File | Job |
 |------|-----|
-| `MainActivity.kt` | Starts the app, checks Usage Access on resume, chooses the screen |
-| `Style.kt` | Colors, theme, reusable pieces |
-| `Data.kt` | Sample data, time formatting, `SettingsState`, `AppUsage` |
+| `MainActivity.kt` | Starts the app, checks Usage Access, hosts the root composable |
+| `AppNavigation.kt` | Root flow (welcome/login/signup/home), 5 tabs, top bar, detail/form/settings routing, back handling |
+| `AuthScreens.kt` | Welcome, login, create account |
+| `ProfileScreens.kt` | Home tab, profile card, stat tiles, edit profile |
+| `ProjectScreens.kt` | Projects list, detail and form, status chips, link opening |
+| `JournalScreens.kt` | Journal list, detail and form |
+| `UsageScreens.kt` | Usage tab: permission, paused, total card, app rows |
+| `CredentialScreens.kt` | More tab: achievements/certificates list, detail and form |
+| `SettingsScreens.kt` | Settings: edit profile, tracking, permission, hidden apps, log out |
+| `FolioState.kt` | State holder: profile, projects, account/login, photos |
+| `JournalState.kt` | `JournalEntry`, moods, date helpers, journal loading/saving |
+| `CredentialState.kt` | `Credential`, achievement/certificate kinds, loading/saving |
+| `Models.kt` | `Profile`, `Project`, `ProjectLink`, email check, password salt/hash, initials |
+| `Data.kt` | `AppUsage`, sample apps for previews, time formatting, `SettingsState` |
+| `Storage.kt` | Profile/projects JSON, session, image save/load/delete |
 | `UsageRepository.kt` | Reads today's usage from Android |
-| `AuthScreens.kt` | Welcome, login, create account, permission |
-| `HomeScreens.kt` | Old tab screens (to be split up, see below) |
-| `Previews.kt` | Preview images, Android Studio only |
+| `PhotoPicker.kt` | Photo picker helper |
+| `Style.kt` | Current theme colours and reusable pieces (notebook tokens to be added here or in `ui/theme`) |
+| `Previews.kt` | Compose previews with sample data, Android Studio only |
+| `ui/theme/` | Template theme files (`Color.kt`, `Theme.kt`, `Type.kt`) |
 
-## Planned files for Folio
-| File | Job |
-|------|-----|
-| `Models.kt` | Data classes: `Profile`, `Project`, `JournalEntry` |
-| `Storage.kt` | Saves and loads the data on the phone |
-| `ProfileScreens.kt` | Home tab, profile card, edit profile |
-| `ProjectScreens.kt` | Projects list and form |
-| `JournalScreens.kt` | Journal list and form |
-| `UsageScreens.kt` | Usage tab (moved out of HomeScreens) |
-| `SettingsScreens.kt` | Settings behind the gear icon |
-| `AppNavigation.kt` | Bottom bar, top bar, which tab shows |
+Rule: one job per file. Screens read state holders; state holders own loading and saving.
 
-Rule: one job per file. Screens never read or write files directly, they call `Storage.kt`.
+## Screen flow (built)
+Welcome, then Login (if an account exists on the phone) or Create account. After login, the app shows 5 tabs: Home, Projects, Journal, Usage, More. Settings opens from the top bar. Detail and form screens open over the tabs and close with back. Usage Access is only needed on the Usage tab; it does not block the rest of the app. Log out returns to Login and keeps the saved data.
 
-## Screen flow
-Welcome, then Login or Create account (name and valid email required), then the permission gate only when the user opens the Usage tab, then the app with 5 tabs. Settings opens from the gear.
-Note: Usage Access should no longer block the whole app. It only matters on the Usage tab.
-
-## State and storage (Version 1)
-- Profile, projects and journal entries are saved as simple JSON text files inside the app's private folder, using Android's built-in `org.json`. No database library.
-- The profile photo is picked with Android's photo picker (no permission needed), copied into the app's folder, and stored by file name.
-- Settings stay in SharedPreferences (`tracking_on`, `hidden_apps`).
-- Each list is loaded when the app starts and saved after every change.
+## State and storage (built)
+- Profile and projects: `profile.json` and `projects.json` in the app's private folder, via `Storage.kt` and Android's built-in `org.json`. No database library.
+- Journal: `journal.json`, owned by `JournalState`. Achievements/certificates: `credentials.json`, owned by `CredentialState`.
+- Photos (profile, project, credential): picked with Android's photo picker (no permission needed), copied into the app's `images` folder, resized, stored by file name, deleted when replaced or removed.
+- Settings: SharedPreferences `app_settings` (`tracking_on`, `hidden_apps`). Session: SharedPreferences `session` (logged-in flag).
+- Password: never stored. `profile.json` holds a random salt and a SHA-256 hash of salt + password. See `06-AUTH-SECURITY.md` for the limits of this.
+- Each list is loaded when the app starts and saved after every change. Load/save errors are caught so the app keeps working with what is on screen.
+- Phone usage is read from Android each time, never stored.
 
 ## Why not a database yet
 Room needs extra build setup, which adds risk for a beginner. Text lists this small work fine as files. We move to Room or the cloud when sync starts (Version 5).
 
 ## Data flow
-Screen, then a state holder (a small class), then `Storage.kt`, then the phone's files. Screens only show what the state holder gives them.
+Screen, then a state holder (`FolioState`, `JournalState`, `CredentialState`, `SettingsState`), then JSON files / SharedPreferences on the phone. Screens only show what the state holder gives them. Previews pass sample data and null storage, so nothing is saved in previews.
 
 ## Planned later
 | Version | Addition |
 |---------|----------|
-| 2 | Achievements and Certificates lists (same pattern as Projects) |
-| 3 | Study timer service, reminders (WorkManager or alarms) |
-| 4 | Charts, weekly report joining study time with usage |
+| Design | Notebook theme tokens and screen redesign, light and dark |
+| 3 | Subjects, assignments, timetable, study timer service, reminders (WorkManager or alarms) |
+| 4 | Charts, weekly report joining study time with usage, goals and streaks |
 | 5 | Google sign-in, backend, sync, portfolio sharing |
 
 ## Integration (future)
@@ -61,14 +65,15 @@ Folio may later link with Reebi's university attendance system (React and Go) th
 ## Technical requirements (TRD)
 | Area | Requirement |
 |------|-------------|
-| Platform | Android, default minimum SDK from the project template |
-| Offline | The whole of Version 1 works with no internet |
+| Platform | Android, minimum SDK 24, target/compile SDK 37 |
+| Offline | The whole app works with no internet; no internet permission in the manifest |
 | Persistence | All user data survives closing and reopening the app |
 | Performance | Home opens in under 2 seconds with up to 200 entries |
-| Photos | Resized before saving, maximum around 1024 pixels wide |
-| Validation | Email must look like an email, required fields cannot be empty, links must start with http |
+| Photos | Resized before saving (downsampled in `Storage.kt`) |
+| Validation | Email must look like an email, required fields cannot be empty, password 6+ characters, links must start with http:// or https:// |
 | Safety | Reading or saving must never crash the app (catch errors and show a message) |
-| Accessibility | Text readable on dark background, tap targets at least 48 dp |
+| Accessibility | Readable contrast in light and dark, tap targets at least 48 dp |
 | Privacy | No network calls, no analytics, no notification text |
 | Code | No fake data outside previews, one job per file |
 | Build | `.\gradlew.bat assembleDebug` must pass before every commit |
+| Tests | Automated tests are still template examples; add real tests for validation, storage and date helpers |

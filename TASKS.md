@@ -2,60 +2,53 @@
 
 One slice at a time. Tick a slice only when it builds, looks right in the preview, and is committed.
 Rule: no phone test until Reebi says she is ready.
+Updated: 1 Jan 2027, to match the code in this repo. The laptop copy may be ahead — push local work before starting a new slice, so GitHub and Android Studio agree.
 
-## Done (as "Phone Usage Tracker")
+## Done
 - [x] Setup: Android Studio, Git and GitHub, project, running on the Vivo (via APK)
-- [x] Usage Access check and permission screen (tested on the phone)
-- [x] Design: welcome, login, create account, glass dark blue style
-- [x] Settings: tracking switch, phone permission button, per-app switches
-- [x] Code split into MainActivity, Style, Data, AuthScreens, HomeScreens, Previews
-- [x] Docs package (old version)
-- [x] Real usage reading: UsageRepository, real names and icons, Refresh button (built, to be rechecked on the phone with more app use)
+- [x] Rename display name to Folio (internal package name stays `phoneusagetracker`)
+- [x] Local account: create account with name, valid email and password (6+ characters); log in checks email and password; log out; session remembered
+- [x] Profile saved on the phone (name, email, university, course, semester, bio, optional student ID, show/hide student ID)
+- [x] Profile photo from the photo picker, copied into the app, removable; initials shown when there is no photo
+- [x] Edit profile screen
+- [x] Home tab: profile card, "complete your card" prompt, tiles for projects, journal this week and phone time today
+- [x] Navigation: 5 tabs (Home, Projects, Journal, Usage, More), Settings from the top bar, back handling for detail/form/settings screens
+- [x] Projects: list and empty state, detail screen, add/edit/delete, status (Idea / In progress / Done), description, photo, tags, start date, notes, labelled links that must start with http:// or https://
+- [x] Journal: list newest first with empty state, detail screen, add/edit/delete, date, title, text and mood
+- [x] Usage inside Folio: Usage tab, Usage Access permission screen, real usage reading with names and icons, most used first, Refresh, paused state
+- [x] Settings: edit profile, tracking switch, phone permission button, per-app show/hide switches, log out
+- [x] Achievements and Certificates (Version 2): More tab, list and empty state, detail, add/edit/delete, kind, issuer, date, description, link and photo
+- [x] Sample data only in previews; real screens use real saved data and empty states
+- [x] Docs package in the repo (README, RULES, TASKS, docs/01–10)
 
-## Known problems from the phone test
-- Login lets me in with nothing typed
-- The subjects, projects and activity under the student card are fake sample data
-- Settings is a bottom tab, but I want a gear icon in the top corner
+## Known problems / to verify
+- [ ] GitHub shows the repo as public, but older docs said private — confirm which is intended
+- [ ] Local Android Studio work (light/dark theme changes) may not be pushed yet — commit and push, then check this list again
+- [ ] Real usage numbers still need a recheck on the phone after a day of normal app use
+- [ ] Automated tests are still only the Android Studio template examples
+- [ ] Check that the name Folio is free to use before any public release
 
-## Now: documentation
-- [ ] Put the new README, RULES, TASKS and docs folder into the project (replace old ones)
-- [ ] Delete the old PDF copies if they are still there
-- [ ] Commit and push
+## Now: design slice — notebook Folio
+Agreed direction (1 Jan 2027): Folio should feel like a student notebook, not plain or corporate. Warm paper background, ink outlines, sticker-like pastel cards, playful copy. See `docs/02-DESIGN.md`.
 
-## Slice 1: Folio foundation
-- [ ] Rename the app display name to Folio (strings.xml and the logo text). Keep the internal package name.
-- [ ] Login rules: name and valid email are required, saved on the phone, log out button
-- [ ] Profile data saved on the phone (name, email, university, course, semester, bio, optional student ID)
-- [ ] Profile photo picked from the gallery, saved in the app
-- [ ] Edit profile screen
-- [ ] Home tab: profile card and three tiles (projects, journal this week, study against phone time)
-- [ ] New navigation: 5 tabs (Home, Projects, Journal, Usage, More) and a gear icon for Settings
-- [ ] Remove the old fake student and activity data from the real app
-- [ ] Commit and push
-
-## Slice 2: Projects
-- [ ] Projects list with empty state
-- [ ] Add, edit, delete a project (title, link, notes)
-- [ ] Tap a link to open it
-- [ ] Commit and push
-
-## Slice 3: Journal
-- [ ] Journal list by date with empty state
-- [ ] Add, edit, delete an entry (date, title, text)
-- [ ] Commit and push
-
-## Slice 4: Usage inside Folio
-- [ ] Move the usage screen to the Usage tab
-- [ ] Home tile shows today's phone time
-- [ ] Commit and push
+- [ ] Push any local theme work first, so the redesign starts from the newest code
+- [ ] Define the notebook theme tokens (paper, ink, accent colours, card style) in one place
+- [ ] Redesign the Usage screen in the notebook style (light first)
+- [ ] Check Usage in preview and on the phone when Reebi is ready; fix spacing and contrast
+- [ ] Carry the same style to Home, then Projects, Journal, More and Settings
+- [ ] Dark version of the notebook style
+- [ ] Update previews so every screen shows the new style
+- [ ] Commit and push after each working screen
 
 ## Then
-- [ ] Phone test round (only when Reebi says she is ready)
-- [ ] Version 2: Achievements and Certificates
-- [ ] Version 3: Subjects, assignments, timetable, study timer
+- [ ] Phone test round (only when Reebi says she is ready) — use `docs/09-TESTING.md`
+- [ ] Export/backup file, so phone-only data is not lost if the app is uninstalled
+- [ ] Version 3: Subjects, assignments and deadlines, timetable, study timer
 - [ ] Version 4: Goals, streaks, weekly report, usage charts
 - [ ] Version 5: Google sign-in, online sync, shareable portfolio
 
 ## Decisions waiting (see PRD section 10)
-- [ ] Confirm or change the recommended choices (storage, tabs, gear icon, student ID)
+- [ ] Repo public or private?
+- [ ] Backend for Version 5 (recommended: Supabase)
+- [ ] Journal app lock: later, or sooner?
 - [ ] Check that the name Folio is free to use
