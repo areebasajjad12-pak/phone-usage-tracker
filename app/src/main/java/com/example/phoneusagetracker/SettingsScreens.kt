@@ -1,13 +1,15 @@
-
 package com.example.phoneusagetracker
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,10 +23,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -33,6 +39,8 @@ import androidx.compose.ui.unit.dp
 fun SettingsScreen(
     state: FolioState,
     settings: SettingsState,
+    journalEntries: List<JournalEntry> = emptyList(),
+    credentials: List<Credential> = emptyList(),
     apps: List<AppUsage>,
     onBack: () -> Unit,
     onEditProfile: () -> Unit,
@@ -40,6 +48,24 @@ fun SettingsScreen(
     onLogout: () -> Unit
 ) {
     val profile = state.profile ?: Profile()
+    val context = LocalContext.current
+    var exportMessage by remember { mutableStateOf<String?>(null) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            try {
+                val json = state.exportBackupJson(journalEntries, credentials)
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(json.toByteArray(Charsets.UTF_8))
+                }
+                exportMessage = "Backup saved successfully."
+            } catch (e: Exception) {
+                exportMessage = "Failed to save backup file."
+            }
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -59,7 +85,7 @@ fun SettingsScreen(
                 GlassCard {
                     Text(
                         text = profile.name.ifBlank { "Your name" },
-                        color = Color.White,
+                        color = Ink,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -70,6 +96,37 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.height(14.dp))
                     GradientButton(text = "Edit profile", onClick = onEditProfile)
+                }
+            }
+
+            // Light or Dark theme choice
+            item {
+                GlassCard {
+                    Text(
+                        text = "Appearance",
+                        color = Ink,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Choose your preferred appearance.",
+                        color = TextSoft,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StatusChip(
+                            status = "Light",
+                            selected = ThemeController.mode == "light",
+                            onClick = { ThemeController.set(context, "light") }
+                        )
+                        StatusChip(
+                            status = "Dark",
+                            selected = ThemeController.mode == "dark",
+                            onClick = { ThemeController.set(context, "dark") }
+                        )
+                    }
                 }
             }
 
@@ -90,7 +147,7 @@ fun SettingsScreen(
                 GlassCard {
                     Text(
                         text = "Phone permission",
-                        color = Color.White,
+                        color = Ink,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -110,9 +167,9 @@ fun SettingsScreen(
             item {
                 Text(
                     text = "Apps to show",
-                    color = Color.White,
+                    color = Ink,
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.padding(top = 8.dp)
                 )
             }
@@ -136,6 +193,38 @@ fun SettingsScreen(
                 }
             }
 
+            // Backup & Export
+            item {
+                GlassCard {
+                    Text(
+                        text = "Data & Backup",
+                        color = Ink,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Export your profile, projects, journal entries, achievements, and certificates to a JSON backup file.",
+                        color = TextSoft,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    GradientButton(
+                        text = "Export Data",
+                        onClick = { exportLauncher.launch("folio_backup.json") }
+                    )
+                    if (exportMessage != null) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = exportMessage ?: "",
+                            color = if (exportMessage?.contains("fail", ignoreCase = true) == true) Danger else Cyan,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            }
+
             // Log out
             item {
                 Spacer(modifier = Modifier.height(8.dp))
@@ -145,14 +234,14 @@ fun SettingsScreen(
                         .height(54.dp)
                         .clip(RoundedCornerShape(27.dp))
                         .background(GlassFill)
-                        .border(1.dp, Color(0xFFFF8A80), RoundedCornerShape(27.dp))
+                        .border(1.dp, Danger, RoundedCornerShape(27.dp))
                         .clickable(onClick = onLogout),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "Log out",
-                        color = Color(0xFFFF8A80),
-                        fontWeight = FontWeight.Bold,
+                        color = Danger,
+                        fontWeight = FontWeight.SemiBold,
                         style = MaterialTheme.typography.titleMedium
                     )
                 }

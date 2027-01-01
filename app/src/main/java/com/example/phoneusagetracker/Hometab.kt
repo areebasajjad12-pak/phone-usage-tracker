@@ -39,7 +39,6 @@ import java.util.Date
 import java.util.Locale
 
 // ---------- HOME TAB ----------
-// Greeting, the card, three tiles, then a summary of everything else.
 
 @Composable
 fun HomeTab(
@@ -62,7 +61,6 @@ fun HomeTab(
 ) {
     val profile = state.profile ?: Profile()
     val incomplete = profile.university.isBlank() || profile.course.isBlank()
-    // Loads my photo from the phone (nothing in the preview)
     val photo = remember(profile.photoFile) { state.loadImage(profile.photoFile) }
 
     val streak = journalStreak(entries)
@@ -109,19 +107,19 @@ fun HomeTab(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 StatTile(
-                    emoji = "📁",
+                    icon = IconKind.FOLDER,
                     value = projects.size.toString(),
                     label = "Projects",
                     modifier = Modifier.weight(1f)
                 )
                 StatTile(
-                    emoji = "🔥",
+                    icon = IconKind.BOLT,
                     value = streak.toString(),
                     label = "Day streak",
                     modifier = Modifier.weight(1f)
                 )
                 StatTile(
-                    emoji = "📱",
+                    icon = IconKind.PHONE,
                     value = phoneTimeText,
                     label = "Today",
                     modifier = Modifier.weight(1f)
@@ -129,7 +127,7 @@ fun HomeTab(
             }
         }
 
-        // Continue working: my latest project that is in progress
+        // Continue working
         if (continueProject != null) {
             item {
                 ContinueCard(
@@ -206,7 +204,6 @@ fun HomeTab(
     }
 }
 
-// How many days in a row I wrote an entry. Today does not break the streak until the day ends.
 private fun journalStreak(entries: List<JournalEntry>): Int {
     val days = entries.map { it.dateMillis }.toSet()
     var day = startOfDay(System.currentTimeMillis())
@@ -219,9 +216,6 @@ private fun journalStreak(entries: List<JournalEntry>): Int {
     return count
 }
 
-// ---------- SMALL PIECES ----------
-
-// "Good evening, Areeba" and today's date, at the top of Home
 @Composable
 private fun HomeGreeting(name: String) {
     val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
@@ -250,9 +244,8 @@ private fun HomeGreeting(name: String) {
     }
 }
 
-// A small box with an icon, a number and a label. All tiles have the same height.
 @Composable
-fun StatTile(emoji: String, value: String, label: String, modifier: Modifier = Modifier) {
+fun StatTile(icon: IconKind, value: String, label: String, modifier: Modifier = Modifier) {
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = GlassFill),
@@ -265,7 +258,7 @@ fun StatTile(emoji: String, value: String, label: String, modifier: Modifier = M
                 .padding(14.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(text = emoji)
+            FolioIcon(kind = icon, color = TextSoft, size = 20.dp, strokeWidth = 1.7.dp)
             Column {
                 Text(
                     text = value,
@@ -328,10 +321,10 @@ private fun ContinueCard(project: Project, onClick: () -> Unit) {
             modifier = Modifier
                 .size(44.dp)
                 .clip(CircleShape)
-                .background(Ink),
+                .background(Strong),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = "↗", color = Color.White, style = MaterialTheme.typography.titleMedium)
+            FolioIcon(IconKind.ARROW_UP_RIGHT, color = OnStrong, size = 20.dp)
         }
     }
 }
@@ -365,7 +358,6 @@ private fun SectionHeader(title: String, action: String? = null, onAction: () ->
     }
 }
 
-// Shown in a section that has nothing in it yet
 @Composable
 private fun HomeEmpty(text: String, buttonText: String, onClick: () -> Unit) {
     GlassCard {
@@ -429,7 +421,8 @@ private fun MiniJournalRow(entry: JournalEntry, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = entry.mood.ifBlank { "📝" },
+                text = entry.mood.ifBlank { "–" },
+                color = TextSoft,
                 style = MaterialTheme.typography.headlineSmall
             )
             Spacer(modifier = Modifier.width(12.dp))
@@ -450,7 +443,6 @@ private fun MiniJournalRow(entry: JournalEntry, onClick: () -> Unit) {
     }
 }
 
-// The last 7 days: a mood circle for each day I wrote, a dot for the others
 @Composable
 private fun WeekStrip(entries: List<JournalEntry>) {
     val today = startOfDay(System.currentTimeMillis())
@@ -471,7 +463,7 @@ private fun WeekStrip(entries: List<JournalEntry>) {
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(if (entry != null) Color(0xCCFFFFFF) else Color(0x4DFFFFFF))
+                            .background(if (entry != null) Panel else GlassFill)
                             .border(
                                 if (isToday) 1.5.dp else 1.dp,
                                 if (isToday) Ink else GlassBorder,
@@ -479,10 +471,13 @@ private fun WeekStrip(entries: List<JournalEntry>) {
                             ),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            text = if (entry != null) entry.mood.ifBlank { "✓" } else "·",
-                            color = TextSoft
-                        )
+                        if (entry != null && entry.mood.isNotBlank()) {
+                            Text(text = entry.mood)
+                        } else if (entry != null) {
+                            FolioIcon(IconKind.CHECK, color = TextSoft, size = 16.dp)
+                        } else {
+                            Text(text = "·", color = TextSoft)
+                        }
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
@@ -502,7 +497,6 @@ private fun WeekStrip(entries: List<JournalEntry>) {
     }
 }
 
-// My top apps today as small bars (or a message when there is nothing to show)
 @Composable
 private fun UsageGlance(
     apps: List<AppUsage>,
@@ -594,7 +588,7 @@ private fun UsageGlanceRow(app: AppUsage, fraction: Float) {
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Color(0x1A23262F))
+                    .background(Track)
             ) {
                 Box(
                     modifier = Modifier

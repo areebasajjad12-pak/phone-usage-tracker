@@ -74,7 +74,7 @@ fun UsageAccessNeeded(onOpenSettings: () -> Unit, modifier: Modifier = Modifier)
     ) {
         Text(
             text = "Allow Usage Access",
-            color = Color.White,
+            color = Ink,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
@@ -116,7 +116,7 @@ fun UsageScreen(
             ) {
                 Text(
                     text = "Today",
-                    color = Color.White,
+                    color = Ink,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
@@ -129,7 +129,7 @@ fun UsageScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     Text(
-                        text = if (loading) "Reading..." else "↻ Refresh",
+                        text = if (loading) "Reading..." else "Refresh",
                         color = Cyan,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -155,7 +155,7 @@ fun UsageScreen(
             item {
                 Text(
                     text = "Your apps",
-                    color = Color.White,
+                    color = Ink,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 8.dp)
@@ -178,11 +178,11 @@ fun PausedScreen(onGoToSettings: () -> Unit, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = "⏸️", style = MaterialTheme.typography.displayMedium)
+        IconBubble(icon = IconKind.PAUSE)
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = "Tracking is paused",
-            color = Color.White,
+            color = Ink,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
@@ -205,27 +205,27 @@ fun TotalCard(totalMinutes: Int, topApp: String) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
             .background(
-                Brush.linearGradient(listOf(Color(0xFF2B5CFF), Color(0xFF00A3C4)))
+                Brush.linearGradient(listOf(HeroA, HeroB))
             )
             .padding(24.dp)
     ) {
         Column {
             Text(
                 text = "Today's screen time",
-                color = Color.White.copy(alpha = 0.85f),
+                color = OnCard.copy(alpha = 0.85f),
                 style = MaterialTheme.typography.bodyMedium
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = formatMinutes(totalMinutes),
-                color = Color.White,
+                color = OnCard,
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Most used: $topApp",
-                color = Color.White,
+                color = OnCard,
                 style = MaterialTheme.typography.bodyLarge
             )
         }
@@ -270,7 +270,7 @@ fun AppRow(app: AppUsage, fraction: Float) {
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = app.name,
-                    color = Color.White,
+                    color = Ink,
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
@@ -287,7 +287,7 @@ fun AppRow(app: AppUsage, fraction: Float) {
                     .fillMaxWidth()
                     .height(10.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Color(0x22FFFFFF))
+                    .background(Track)
             ) {
                 Box(
                     modifier = Modifier

@@ -1,6 +1,5 @@
 package com.example.phoneusagetracker
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,14 +33,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-
-private val ProfileRed = Color(0xFFC62F3C)
 
 // A header with a back arrow, used on screens that open on top of the tabs
 @Composable
@@ -61,7 +57,7 @@ fun BackHeader(title: String, onBack: () -> Unit) {
                 .clickable(onClick = onBack),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = "←", color = Ink, style = MaterialTheme.typography.titleLarge)
+            FolioIcon(IconKind.BACK, color = Ink, size = 20.dp)
         }
         Spacer(modifier = Modifier.width(14.dp))
         Text(
@@ -73,17 +69,14 @@ fun BackHeader(title: String, onBack: () -> Unit) {
     }
 }
 
-// The student card at the top of Home: pastel gradient, photo on the left.
-// When onEdit is given, a small Edit button shows in the top right corner.
+// The student card at the top of Home: gradient, photo on the left.
 @Composable
 fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Unit)? = null) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
-            .background(
-                Brush.linearGradient(listOf(Color(0xFFD3C8F2), Color(0xFFBFDDF3)))
-            )
+            .background(Brush.linearGradient(listOf(CardA, CardB)))
     ) {
         // A soft decorative circle in the corner
         Box(
@@ -92,7 +85,7 @@ fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Uni
                 .offset(x = 40.dp, y = (-40).dp)
                 .size(150.dp)
                 .clip(CircleShape)
-                .background(Color(0x40FFFFFF))
+                .background(OnCard.copy(alpha = 0.10f))
         )
 
         Column(modifier = Modifier.padding(20.dp)) {
@@ -100,7 +93,7 @@ fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Uni
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "STUDENT CARD",
-                    color = Ink.copy(alpha = 0.6f),
+                    color = OnCard.copy(alpha = 0.6f),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.weight(1f)
                 )
@@ -108,13 +101,13 @@ fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Uni
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(Color(0xB3FFFFFF))
+                            .background(OnCard.copy(alpha = 0.14f))
                             .clickable(onClick = onEdit)
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = "✎ Edit",
-                            color = Ink,
+                            text = "Edit",
+                            color = OnCard,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -130,7 +123,7 @@ fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Uni
                     modifier = Modifier
                         .size(width = 100.dp, height = 124.dp)
                         .clip(RoundedCornerShape(18.dp))
-                        .background(Color(0x66FFFFFF)),
+                        .background(OnCard.copy(alpha = 0.14f)),
                     contentAlignment = Alignment.Center
                 ) {
                     if (photo != null) {
@@ -143,7 +136,7 @@ fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Uni
                     } else {
                         Text(
                             text = initialsOf(profile.name),
-                            color = Ink,
+                            color = OnCard,
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -156,7 +149,7 @@ fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Uni
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = profile.name.ifBlank { "Your name" },
-                        color = Ink,
+                        color = OnCard,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
@@ -165,13 +158,13 @@ fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Uni
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = profile.university.ifBlank { "Add your university" },
-                        color = Ink.copy(alpha = 0.75f),
+                        color = OnCard.copy(alpha = 0.8f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = profile.course.ifBlank { "Add your course" },
-                        color = Ink.copy(alpha = 0.75f),
+                        color = OnCard.copy(alpha = 0.8f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -180,12 +173,12 @@ fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Uni
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
-                                .background(Color(0x99FFFFFF))
+                                .background(OnCard.copy(alpha = 0.14f))
                                 .padding(horizontal = 12.dp, vertical = 4.dp)
                         ) {
                             Text(
                                 text = profile.semester,
-                                color = Ink,
+                                color = OnCard,
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -194,7 +187,7 @@ fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Uni
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = "ID  ${profile.studentId}",
-                            color = Ink,
+                            color = OnCard,
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
@@ -203,7 +196,7 @@ fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Uni
 
             if (profile.bio.isNotBlank()) {
                 Spacer(modifier = Modifier.height(14.dp))
-                Text(text = profile.bio, color = Ink.copy(alpha = 0.8f))
+                Text(text = profile.bio, color = OnCard.copy(alpha = 0.85f))
             }
         }
     }
@@ -225,7 +218,6 @@ fun EditProfileScreen(state: FolioState, onBack: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var photoMessage by remember { mutableStateOf<String?>(null) }
 
-    // The photo is saved as soon as I pick it, so it does not wait for the Save button
     val photoFile = state.profile?.photoFile ?: ""
     val photo = remember(photoFile) { state.loadImage(photoFile) }
     val pickPhoto = rememberPhotoPicker { uri -> photoMessage = state.setProfilePhoto(uri) }
@@ -266,7 +258,7 @@ fun EditProfileScreen(state: FolioState, onBack: () -> Unit) {
                     if (photo != null) {
                         Text(
                             text = "Remove photo",
-                            color = ProfileRed,
+                            color = Danger,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
                                 .clickable { state.removeProfilePhoto() }
@@ -277,7 +269,7 @@ fun EditProfileScreen(state: FolioState, onBack: () -> Unit) {
             }
             if (photoMessage != null) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(text = photoMessage ?: "", color = ProfileRed)
+                Text(text = photoMessage ?: "", color = Danger)
             }
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -306,7 +298,7 @@ fun EditProfileScreen(state: FolioState, onBack: () -> Unit) {
 
             if (error != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(text = error ?: "", color = ProfileRed)
+                Text(text = error ?: "", color = Danger)
             }
 
             Spacer(modifier = Modifier.height(20.dp))

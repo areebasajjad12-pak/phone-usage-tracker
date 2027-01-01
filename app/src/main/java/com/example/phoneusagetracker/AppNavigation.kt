@@ -6,12 +6,10 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -99,14 +97,14 @@ fun AppRoot(accessGranted: Boolean, onOpenUsageSettings: () -> Unit) {
 
 // ---------- THE MAIN APP: 5 tabs, top bar with + and gear, floating bar ----------
 
-data class TabItem(val label: String, val emoji: String)
+data class TabItem(val label: String, val icon: IconKind)
 
 val tabs = listOf(
-    TabItem("Home", "🏠"),
-    TabItem("Projects", "📁"),
-    TabItem("Journal", "📓"),
-    TabItem("Usage", "📱"),
-    TabItem("More", "✨")
+    TabItem("Home", IconKind.HOME),
+    TabItem("Projects", IconKind.FOLDER),
+    TabItem("Journal", IconKind.BOOK),
+    TabItem("Usage", IconKind.CHART),
+    TabItem("More", IconKind.GRID)
 )
 
 @Composable
@@ -242,6 +240,8 @@ fun FolioApp(
             SettingsScreen(
                 state = state,
                 settings = settings,
+                journalEntries = journal.entries,
+                credentials = credentials.items,
                 apps = apps,
                 onBack = { showSettings = false },
                 onEditProfile = { showEditProfile = true },
@@ -426,45 +426,44 @@ fun TopBar(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(CircleShape)
-                    .background(GlassFill)
-                    .border(1.dp, GlassBorder, CircleShape)
+                    .background(Strong)
                     .clickable { menuOpen = true },
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "+",
-                    color = Ink,
-                    style = MaterialTheme.typography.headlineSmall
-                )
+                FolioIcon(IconKind.PLUS, color = OnStrong, size = 20.dp)
             }
             DropdownMenu(
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
-                modifier = Modifier.background(Color.White)
+                modifier = Modifier.background(SurfaceSolid)
             ) {
                 DropdownMenuItem(
-                    text = { Text(text = "📁  New project", color = Ink) },
+                    text = { Text(text = "New project", color = Ink) },
+                    leadingIcon = { FolioIcon(IconKind.FOLDER, color = Ink, size = 20.dp) },
                     onClick = {
                         menuOpen = false
                         onNewProject()
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text(text = "📓  New journal entry", color = Ink) },
+                    text = { Text(text = "New journal entry", color = Ink) },
+                    leadingIcon = { FolioIcon(IconKind.BOOK, color = Ink, size = 20.dp) },
                     onClick = {
                         menuOpen = false
                         onNewEntry()
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text(text = "🏆  New achievement", color = Ink) },
+                    text = { Text(text = "New achievement", color = Ink) },
+                    leadingIcon = { FolioIcon(IconKind.TROPHY, color = Ink, size = 20.dp) },
                     onClick = {
                         menuOpen = false
                         onNewAchievement()
                     }
                 )
                 DropdownMenuItem(
-                    text = { Text(text = "🎓  New certificate", color = Ink) },
+                    text = { Text(text = "New certificate", color = Ink) },
+                    leadingIcon = { FolioIcon(IconKind.CERT, color = Ink, size = 20.dp) },
                     onClick = {
                         menuOpen = false
                         onNewCertificate()
@@ -491,12 +490,12 @@ fun TopBar(
                 .clickable(onClick = onGear),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = "⚙️")
+            FolioIcon(IconKind.GEAR, color = Ink, size = 22.dp, strokeWidth = 1.6.dp)
         }
     }
 }
 
-// The floating pill at the bottom: the open tab is a dark capsule with its name
+// The floating pill at the bottom: active tab pill with pure white icons/text
 @Composable
 fun FloatingBar(selected: Int, onSelect: (Int) -> Unit) {
     Box(
@@ -509,8 +508,8 @@ fun FloatingBar(selected: Int, onSelect: (Int) -> Unit) {
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(36.dp))
-                .background(Color(0xCCFFFFFF))
-                .border(1.dp, GlassBorder, RoundedCornerShape(36.dp))
+                .background(Panel)
+                .border(1.dp, PanelBorder, RoundedCornerShape(36.dp))
                 .padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -520,17 +519,22 @@ fun FloatingBar(selected: Int, onSelect: (Int) -> Unit) {
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(26.dp))
-                        .background(if (active) Ink else Color.Transparent)
+                        .background(if (active) Strong else Color.Transparent)
                         .clickable { onSelect(index) }
-                        .padding(horizontal = if (active) 14.dp else 10.dp, vertical = 12.dp),
+                        .padding(horizontal = if (active) 14.dp else 11.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = tab.emoji)
+                    FolioIcon(
+                        kind = tab.icon,
+                        color = if (active) OnStrong else TextSoft,
+                        size = 22.dp,
+                        strokeWidth = 1.8.dp
+                    )
                     if (active) {
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = tab.label,
-                            color = Color.White,
+                            color = OnStrong,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -538,21 +542,5 @@ fun FloatingBar(selected: Int, onSelect: (Int) -> Unit) {
                 }
             }
         }
-    }
-}
-
-// A friendly placeholder for tabs that are not built yet
-@Composable
-fun ComingSoonScreen(emoji: String, message: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(28.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(text = emoji, style = MaterialTheme.typography.displayMedium)
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(text = message, color = TextSoft, textAlign = TextAlign.Center)
     }
 }

@@ -198,4 +198,9 @@ class FolioState(
         projects = projects.filter { it.id != id }
         storage?.saveProjects(projects)
     }
+
+    fun exportBackupJson(journalEntries: List<JournalEntry>, credentials: List<Credential>): String {
+        return storage?.exportBackupJson(profile, projects, journalEntries, credentials)
+            ?: ""
+    }
 }
