@@ -4,21 +4,21 @@ A personal student life app for Android. One place for my student profile card, 
 
 Working code name inside the project: `PhoneusageTracker` (the internal package name stays the same on purpose). The display name is **Folio**.
 
-**Status (1 Jan 2027):** Version 1 and the achievements/certificates part of Version 2 are built in this repo: local account, profile card and photo, Home tiles, Projects, Journal, Usage, More (achievements and certificates), and Settings. Data is saved on the phone; there is no backend or online sync yet. The next design slice is the notebook-inspired look described in `docs/02-DESIGN.md` — warm paper, ink outlines, sticker-like cards and playful copy, instead of a plain corporate style. That redesign is agreed but not yet implemented in this repo.
+**Status (1 Jan 2027):** Version 1 and the achievements/certificates part of Version 2 are built: local account, Home dashboard, Projects, Journal, Usage, More, light/dark themes, custom icons and JSON backup/export. Data is saved on the phone; there is no backend or online sync yet. The current slice is the notebook-inspired redesign in `docs/02-DESIGN.md` — warm paper, ink outlines, sticker-like cards and playful copy, instead of a plain corporate style.
 
 > Sync note: check `git status` before editing. Work done in Android Studio is only in this repo after it has been committed and pushed; the laptop copy can be ahead of GitHub.
 
 ## What Folio does now
 - Local account: create account and log in with email and password, log out, session remembered on the phone
-- Home: student profile card (photo or initials, university, course, semester, bio, optional student ID) and tiles for projects, journal entries this week, and phone time today
+- Home dashboard: greeting, student profile card, equal tiles for projects, journal streak and phone time today, recent projects and journal entries, week strip and usage glance
 - Projects: list, detail, add/edit/delete, status, description, photo, tags, start date, notes and labelled links
 - Journal: entries by date with title, text and mood; add/edit/delete
 - Usage: today's real phone usage with app names and icons, most used first, Refresh, tracking switch and hidden apps
 - More: achievements and certificates with issuer, date, description, link and photo; add/edit/delete
-- Settings: edit profile, tracking and permission controls, apps to show, log out
+- Settings: edit profile, light/dark appearance, tracking and permission controls, apps to show, JSON backup/export, log out
 
 ## Roadmap
-- Next: notebook-inspired redesign, starting with the Usage screen, then Home and the other tabs; light and dark versions
+- Next: notebook-inspired redesign of every screen, light and dark, with aligned blocks and no emoji icons
 - Version 3: Subjects, assignments and deadlines, timetable, study timer
 - Version 4: Goals and streaks, weekly report (study time against phone time), usage charts
 - Version 5: Google sign-in, online sync, shareable portfolio, friends and classmates

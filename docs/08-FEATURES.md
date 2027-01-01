@@ -16,23 +16,23 @@ Updated: 1 Jan 2027, to match the code.
 |---------|-------|
 | Local account | Create account (name, valid email, password 6+), login checks email + password, salted SHA-256 hash, session remembered, log out |
 | Profile and photo | Edit form, photo picker, photo saved in app, initials fallback, optional student ID hidden by default |
-| Home | Profile card, complete-your-card prompt, tiles: projects, journal this week, phone time today |
-| Navigation | 5 tabs (Home, Projects, Journal, Usage, More), Settings from top bar, back handling |
+| Home dashboard | Greeting, profile card, equal stat tiles, continue/recent projects, recent journal, week strip, usage glance (`Hometab.kt`) |
+| Navigation | 5 tabs, floating pill bottom bar, top bar with quick-create menu and Settings gear, back handling |
+| Icons | Custom line icons (`FolioIcons.kt`); emojis only in the journal mood picker |
 | Projects | List/empty state, detail, add/edit/delete, status, description, photo, tags, start date, notes, labelled links |
 | Journal | List newest first/empty state, detail, add/edit/delete, date, title, text, mood |
 | Usage | Usage Access permission screen, real usage with names and icons, most used first, Refresh, paused state, hidden apps |
 | Achievements and Certificates | More tab, list/empty state, detail, add/edit/delete, issuer, date, description, link, photo |
-| Settings | Edit profile, tracking switch, phone permission button, per-app show/hide, log out |
+| Settings | Edit profile, light/dark appearance saved on phone, tracking switch, phone permission, per-app show/hide, JSON backup/export, log out |
 | Previews | Around 20 previews in `Previews.kt`; sample data only in previews |
 
 ## Current slice: notebook redesign
 | Step | How | Depends on |
 |---------|-----|------------|
-| Sync local theme work | Commit and push Android Studio changes | Reebi |
-| Theme tokens | Paper, ink, pastel card colours, hard shadows in one place | Synced code |
-| Usage screen | Notebook style, light first, then check preview/phone | Theme tokens |
-| Home, Projects, Journal, More, Settings | Same style, one screen at a time | Usage approved |
-| Dark version | Notebook style after dark | Light version approved |
+| Newest version into main | Merge `local-theme-backup` with updated docs | Done |
+| Notebook tokens | Paper, ink, sticker colours, hard shadows in the light/dark theme engine | Newest version in main |
+| Every screen | Notebook style, aligned equal blocks, no emoji icons | Tokens |
+| Check | Preview, then phone when Reebi is ready | Theme PR |
 
 Design rule: Folio must not feel plain or corporate. See `02-DESIGN.md`.
 
@@ -46,7 +46,6 @@ Goals and streaks, weekly report comparing study minutes with phone minutes, usa
 Google sign-in, backend, online sync, shareable portfolio page, friends and classmates.
 
 ## Later ideas
-- Export and backup file (do before friends rely on the app)
 - Password reset for the local account
 - App lock for the journal
 - Notification history and unseen-message reminders (old plan)

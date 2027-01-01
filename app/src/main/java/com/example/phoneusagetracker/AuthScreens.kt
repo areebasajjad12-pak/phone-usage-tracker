@@ -27,15 +27,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-
-private val ErrorColor = Color(0xFFFF8A80)
 
 // ---------- WELCOME SCREEN ----------
 
@@ -63,7 +60,7 @@ fun WelcomeScreen(onStart: () -> Unit) {
                     withStyle(SpanStyle(color = Cyan)) { append("Life") }
                     append("\nin One Place!")
                 },
-                color = Color.White,
+                color = Ink,
                 style = MaterialTheme.typography.displayMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -86,13 +83,13 @@ fun WelcomeScreen(onStart: () -> Unit) {
                     modifier = Modifier
                         .size(60.dp)
                         .clip(CircleShape)
-                        .background(accentBrush)
+                        .background(Strong)
                         .clickable(onClick = onStart),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "→",
-                        color = NavyDark,
+                        color = OnStrong,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -103,7 +100,6 @@ fun WelcomeScreen(onStart: () -> Unit) {
 }
 
 // ---------- LOGIN SCREEN ----------
-// onLogin returns an error message, or null when the login worked.
 
 @Composable
 fun LoginScreen(
@@ -130,7 +126,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(72.dp))
             Text(
                 text = "Hi There!",
-                color = Color.White,
+                color = Ink,
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -154,7 +150,7 @@ fun LoginScreen(
             )
             if (error != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(text = error ?: "", color = ErrorColor, textAlign = TextAlign.Center)
+                Text(text = error ?: "", color = Danger, textAlign = TextAlign.Center)
             }
             Spacer(modifier = Modifier.height(24.dp))
             GradientButton(
@@ -176,7 +172,6 @@ fun LoginScreen(
 }
 
 // ---------- CREATE ACCOUNT SCREEN ----------
-// onSubmit returns an error message, or null when the account was created.
 
 @Composable
 fun SignupScreen(
@@ -204,7 +199,7 @@ fun SignupScreen(
             Spacer(modifier = Modifier.height(72.dp))
             Text(
                 text = "Create an Account",
-                color = Color.White,
+                color = Ink,
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -222,7 +217,7 @@ fun SignupScreen(
             GlassField(password, { password = it }, "Password", isPassword = true)
             if (error != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(text = error ?: "", color = ErrorColor, textAlign = TextAlign.Center)
+                Text(text = error ?: "", color = Danger, textAlign = TextAlign.Center)
             }
             Spacer(modifier = Modifier.height(24.dp))
             GradientButton(

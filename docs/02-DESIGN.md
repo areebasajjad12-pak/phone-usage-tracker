@@ -10,29 +10,29 @@ Folio should feel like Reebi's notebook, not a plain corporate dashboard. A clea
 - Sticker-like pastel cards (pink, butter yellow, mint, pale blue) instead of one flat colour everywhere
 - One strong hero card per screen (for example deep blue for screen time) with a playful shape or badge so it does not feel empty
 - Playful, human copy with a voice: "Today so far", "Instagram is winning today", "the main characters" for the app list
-- Slight rotations on small badges and buttons are welcome; keep text straight and readable
+- Slight rotations on small badges are welcome; keep text straight, blocks aligned and evenly sized
+- No emoji icons: use the custom line icons in `FolioIcons.kt` (emojis only in the journal mood picker)
 
 Clean structure is still required: clear hierarchy, consistent spacing, readable contrast, tap targets at least 48 dp. Personality on top of structure, not instead of it.
 
 ## Where the code is now
-- The code in this repo still uses the earlier dark, glassy navy/blue style defined in `Style.kt` (`NavyDark #050B1F`, `NavyMid #0B2A8A`, `SkyGlow #4FA3FF`, `BlueAccent #6C8CFF`, `Cyan #56E0E0`, glass fills and borders, `TextSoft #B8C4E6`).
-- Light-theme and light/dark theme work has been done locally in Android Studio; check it is committed and pushed before redesigning, so the redesign starts from the newest code.
-- The notebook redesign is the current slice. It is agreed, but not yet implemented in this repo. Start with Usage (light), then Home, Projects, Journal, More and Settings, then the dark version.
+- The newest code has a light/dark theme engine in `Style.kt` (`FolioColors`, `LightColors`, `DarkColors`, `ThemeController` with the choice saved on the phone): light is "Frosted Slate & Ocean Blue", dark is black and lightest grey.
+- The notebook redesign is the current slice, built on this newest version: notebook tokens go into that theme engine so light and dark change together.
 
 ## Navigation (built)
-- Bottom bar with 5 tabs: Home, Projects, Journal, Usage, More.
-- Settings opens from the top bar, not a bottom tab.
+- Floating pill bottom bar with 5 tabs: Home, Projects, Journal, Usage, More.
+- Top bar with quick-create menu, centred Folio title and Settings gear.
 - Add buttons on Projects, Journal and More; detail and form screens open over the tabs with back handling.
 
 ## Screens (built)
-Welcome, Login, Create account, Home (profile card, complete-your-card prompt, three tiles), Edit profile, Projects list/detail/form, Journal list/detail/form, Usage (permission, paused, total card and app rows), More (achievements and certificates list/detail/form), Settings.
+Welcome, Login, Create account, Home dashboard (greeting, profile card, stat tiles, recent projects/journal, week strip, usage glance), Edit profile, Projects list/detail/form, Journal list/detail/form, Usage (permission, paused, total card and app rows), More (achievements and certificates list/detail/form), Settings (appearance, tracking, backup/export).
 
 ## Profile card (built)
 - Gradient card (blue to purple), "STUDENT CARD" and "FOLIO" labels, ID-style photo on the left (initials when there is no photo), name, university and course, semester as a chip, student ID only when turned on, bio below.
 - In the notebook redesign, keep the ID-card idea but restyle it with paper, ink and sticker colours.
 
 ## Components
-In code today: `AppTheme`, `GradientBackground`, `BrandLogo`, `GradientButton`, `GlassField`, `GlassCard`, `SwitchRow`, `ProfileCard`, `StatTile`, `TotalCard`, `AppRow`, `PausedScreen`, `UsageAccessNeeded`, `TopBar`, `BackHeader`, `StatusChip`, `EmptyHint`, `SectionLabel`, `ComingSoonScreen`.
+In code today: `AppTheme`, `FolioColors`, `GradientBackground`, `BrandLogo`, `GradientButton`, `GlassField`, `GlassCard`, `SwitchRow`, `FolioIcon`, `HomeTab`, `StatTile`, `TotalCard`, `AppRow`, `PausedScreen`, `UsageAccessNeeded`, `TopBar`, `FloatingBar`, `BackHeader`, `StatusChip`, `EmptyHint`, `SectionLabel`.
 For the redesign, theme tokens (paper, ink, pastel card colours, hard shadow) should live in one place so every screen changes together.
 
 ## Rules

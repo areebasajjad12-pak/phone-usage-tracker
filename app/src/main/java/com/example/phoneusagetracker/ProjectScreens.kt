@@ -52,14 +52,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-private val ErrorRed = Color(0xFFFF8A80)
-
 // The color that goes with each status
-fun statusColor(status: String): Color {
+@Composable fun statusColor(status: String): Color {
     return when (status) {
-        "Idea" -> Color(0xFFFFB74D)
+        "Idea" -> Gold
         "In progress" -> Cyan
-        "Done" -> Color(0xFF66BB6A)
+        "Done" -> Color(0xFF10B981)
         else -> BlueAccent
     }
 }
@@ -67,18 +65,17 @@ fun statusColor(status: String): Color {
 // A small rounded label. Used for the status and for the filter buttons.
 @Composable
 fun StatusChip(status: String, selected: Boolean = true, onClick: (() -> Unit)? = null) {
-    val color = statusColor(status)
     val shape = RoundedCornerShape(50)
     val base = Modifier
         .clip(shape)
-        .background(if (selected) color.copy(alpha = 0.22f) else GlassFill)
-        .border(1.dp, if (selected) color else GlassBorder, shape)
+        .background(if (selected) ChipBg else GlassFill)
+        .border(1.dp, if (selected) ChipBg else GlassBorder, shape)
     val clickable = if (onClick != null) base.clickable(onClick = onClick) else base
 
     Box(modifier = clickable.padding(horizontal = 12.dp, vertical = 6.dp)) {
         Text(
             text = status,
-            color = if (selected) color else TextSoft,
+            color = if (selected) ChipText else TextSoft,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold
         )
@@ -96,13 +93,13 @@ fun GlassTextArea(value: String, onValueChange: (String) -> Unit, placeholder: S
         maxLines = 8,
         shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = GlassFill,
-            unfocusedContainerColor = GlassFill,
-            focusedBorderColor = Cyan,
+            focusedContainerColor = ElevatedCard,
+            unfocusedContainerColor = ElevatedCard,
+            focusedBorderColor = Ink,
             unfocusedBorderColor = GlassBorder,
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
-            cursorColor = Cyan
+            focusedTextColor = Ink,
+            unfocusedTextColor = Ink,
+            cursorColor = Ink
         ),
         modifier = Modifier.fillMaxWidth()
     )
@@ -110,18 +107,18 @@ fun GlassTextArea(value: String, onValueChange: (String) -> Unit, placeholder: S
 
 // A friendly message when a list has nothing in it
 @Composable
-fun EmptyHint(emoji: String, title: String, message: String) {
+fun EmptyHint(icon: IconKind, title: String, message: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 40.dp, horizontal = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = emoji, style = MaterialTheme.typography.displayMedium)
+        IconBubble(icon = icon)
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = title,
-            color = Color.White,
+            color = Ink,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
@@ -150,7 +147,6 @@ private fun openLink(context: Context, url: String) {
 }
 
 // ---------- PROJECTS TAB: the list ----------
-// loadImage turns a saved photo name into a picture (the preview has no photos).
 
 @Composable
 fun ProjectsTab(
@@ -187,7 +183,7 @@ fun ProjectsTab(
         if (projects.isEmpty()) {
             item {
                 EmptyHint(
-                    emoji = "📁",
+                    icon = IconKind.FOLDER,
                     title = "No projects yet",
                     message = "Add your first project with its photo, links, tools and notes."
                 )
@@ -225,7 +221,6 @@ fun ProjectCard(
             .clickable(onClick = onClick)
     ) {
         Column {
-            // The app photo, as a wide picture at the top of the card
             if (photo != null) {
                 Image(
                     bitmap = photo,
@@ -240,7 +235,7 @@ fun ProjectCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = project.title,
-                        color = Color.White,
+                        color = Ink,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f)
@@ -315,7 +310,7 @@ fun ProjectDetailScreen(
 
             Text(
                 text = project.title,
-                color = Color.White,
+                color = Ink,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -330,7 +325,7 @@ fun ProjectDetailScreen(
 
             if (project.description.isNotBlank()) {
                 SectionLabel("About")
-                Text(text = project.description, color = Color.White)
+                Text(text = project.description, color = Ink)
             }
 
             if (project.links.isNotEmpty()) {
@@ -349,7 +344,7 @@ fun ProjectDetailScreen(
                         Column {
                             Text(
                                 text = link.label,
-                                color = Color.White,
+                                color = Ink,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
@@ -365,12 +360,12 @@ fun ProjectDetailScreen(
 
             if (project.tags.isNotEmpty()) {
                 SectionLabel("Tools and tags")
-                Text(text = project.tags.joinToString("  ·  "), color = Color.White)
+                Text(text = project.tags.joinToString("  ·  "), color = Ink)
             }
 
             if (project.notes.isNotBlank()) {
                 SectionLabel("Notes")
-                Text(text = project.notes, color = Color.White)
+                Text(text = project.notes, color = Ink)
             }
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -383,13 +378,13 @@ fun ProjectDetailScreen(
                     .height(54.dp)
                     .clip(deleteShape)
                     .background(GlassFill)
-                    .border(1.dp, ErrorRed, deleteShape)
+                    .border(1.dp, Danger, deleteShape)
                     .clickable { confirmDelete = true },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "Delete project",
-                    color = ErrorRed,
+                    color = Danger,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleMedium
                 )
@@ -401,15 +396,15 @@ fun ProjectDetailScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            containerColor = Color(0xFF0E1A3D),
-            title = { Text(text = "Delete this project?", color = Color.White) },
+            containerColor = SurfaceSolid,
+            title = { Text(text = "Delete this project?", color = Ink) },
             text = { Text(text = "This cannot be undone.", color = TextSoft) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     onDelete()
                 }) {
-                    Text(text = "Delete", color = ErrorRed)
+                    Text(text = "Delete", color = Danger)
                 }
             },
             dismissButton = {
@@ -425,7 +420,6 @@ fun ProjectDetailScreen(
 
 @Composable
 fun ProjectFormScreen(existing: Project?, state: FolioState, onDone: () -> Unit) {
-    // Put each saved link into the right box: GitHub, live demo, or other
     val oldLinks = existing?.links.orEmpty()
     val oldGithub = oldLinks.firstOrNull { it.label.contains("git", ignoreCase = true) }
     val oldDemo = oldLinks.firstOrNull {
@@ -449,7 +443,6 @@ fun ProjectFormScreen(existing: Project?, state: FolioState, onDone: () -> Unit)
     var notes by remember { mutableStateOf(existing?.notes ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
 
-    // The app photo. originalPhoto is the one already saved with this project.
     val originalPhoto = existing?.photoFile ?: ""
     var photoFile by remember { mutableStateOf(originalPhoto) }
     val photo = remember(photoFile) { state.loadImage(photoFile) }
@@ -458,13 +451,11 @@ fun ProjectFormScreen(existing: Project?, state: FolioState, onDone: () -> Unit)
         if (newName == null) {
             error = "Could not use that photo. Please try another one."
         } else {
-            // A photo picked earlier but not saved yet is no longer needed
             if (photoFile != originalPhoto) state.discardPhoto(photoFile)
             photoFile = newName
         }
     }
 
-    // An idea has no links and no start date yet
     val started = status != "Idea"
 
     Column(
@@ -477,7 +468,6 @@ fun ProjectFormScreen(existing: Project?, state: FolioState, onDone: () -> Unit)
         BackHeader(
             title = if (existing == null) "New project" else "Edit project",
             onBack = {
-                // Leaving without saving: throw away a photo picked just now
                 if (photoFile != originalPhoto) state.discardPhoto(photoFile)
                 onDone()
             }
@@ -489,7 +479,6 @@ fun ProjectFormScreen(existing: Project?, state: FolioState, onDone: () -> Unit)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            // App photo
             PhotoBox(
                 photo = photo,
                 hint = "+ Add an app photo\n(screenshot or cover, optional)",
@@ -501,7 +490,7 @@ fun ProjectFormScreen(existing: Project?, state: FolioState, onDone: () -> Unit)
             if (photo != null) {
                 Text(
                     text = "Remove photo",
-                    color = ErrorRed,
+                    color = Danger,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .clickable {
@@ -528,7 +517,6 @@ fun ProjectFormScreen(existing: Project?, state: FolioState, onDone: () -> Unit)
                 }
             }
 
-            // Links only appear once the project has started
             if (started) {
                 SectionLabel("Links (all optional)")
                 GlassField(githubUrl, { githubUrl = it }, "GitHub link, https://github.com/...")
@@ -551,7 +539,7 @@ fun ProjectFormScreen(existing: Project?, state: FolioState, onDone: () -> Unit)
 
             if (error != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(text = error ?: "", color = ErrorRed)
+                Text(text = error ?: "", color = Danger)
             }
 
             Spacer(modifier = Modifier.height(20.dp))
