@@ -70,7 +70,7 @@ fun HomeTab(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Greeting
@@ -81,7 +81,7 @@ fun HomeTab(
 
         if (incomplete) {
             item {
-                GlassCard {
+                GlassCard(containerColor = StickerPeach) {
                     Text(
                         text = "Complete your card",
                         color = Ink,
@@ -110,19 +110,22 @@ fun HomeTab(
                     icon = IconKind.FOLDER,
                     value = projects.size.toString(),
                     label = "Projects",
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    containerColor = StickerPink
                 )
                 StatTile(
                     icon = IconKind.BOLT,
                     value = streak.toString(),
                     label = "Day streak",
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    containerColor = StickerMint
                 )
                 StatTile(
                     icon = IconKind.PHONE,
                     value = phoneTimeText,
                     label = "Today",
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    containerColor = Butter
                 )
             }
         }
@@ -245,12 +248,12 @@ private fun HomeGreeting(name: String) {
 }
 
 @Composable
-fun StatTile(icon: IconKind, value: String, label: String, modifier: Modifier = Modifier) {
+fun StatTile(icon: IconKind, value: String, label: String, modifier: Modifier = Modifier, containerColor: Color? = null) {
     Card(
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = GlassFill),
-        border = BorderStroke(1.dp, GlassBorder),
-        modifier = modifier.height(100.dp)
+        colors = CardDefaults.cardColors(containerColor = containerColor ?: GlassFill),
+        border = BorderStroke(1.5.dp, GlassBorder),
+        modifier = modifier.height(104.dp)
     ) {
         Column(
             modifier = Modifier
@@ -258,7 +261,7 @@ fun StatTile(icon: IconKind, value: String, label: String, modifier: Modifier = 
                 .padding(14.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            FolioIcon(kind = icon, color = TextSoft, size = 20.dp, strokeWidth = 1.7.dp)
+            FolioIcon(kind = icon, color = Ink, size = 20.dp, strokeWidth = 1.7.dp)
             Column {
                 Text(
                     text = value,
@@ -269,7 +272,7 @@ fun StatTile(icon: IconKind, value: String, label: String, modifier: Modifier = 
                 )
                 Text(
                     text = label,
-                    color = TextSoft,
+                    color = Ink,
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1
                 )
@@ -285,8 +288,8 @@ private fun ContinueCard(project: Project, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(GlassFill)
-            .border(1.dp, GlassBorder, shape)
+            .background(StickerSky)
+            .border(1.5.dp, GlassBorder, shape)
             .clickable(onClick = onClick)
             .padding(18.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -371,8 +374,8 @@ private fun HomeEmpty(text: String, buttonText: String, onClick: () -> Unit) {
 private fun MiniProjectRow(project: Project, onClick: () -> Unit) {
     Card(
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = GlassFill),
-        border = BorderStroke(1.dp, GlassBorder),
+        colors = CardDefaults.cardColors(containerColor = stickerColor(project.title)),
+        border = BorderStroke(1.5.dp, GlassBorder),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -410,8 +413,8 @@ private fun MiniProjectRow(project: Project, onClick: () -> Unit) {
 private fun MiniJournalRow(entry: JournalEntry, onClick: () -> Unit) {
     Card(
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = GlassFill),
-        border = BorderStroke(1.dp, GlassBorder),
+        colors = CardDefaults.cardColors(containerColor = stickerColor(entry.title + entry.dateMillis)),
+        border = BorderStroke(1.5.dp, GlassBorder),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -458,12 +461,12 @@ private fun WeekStrip(entries: List<JournalEntry>) {
             days.forEach { day ->
                 val entry = entries.firstOrNull { it.dateMillis == day }
                 val isToday = day == today
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                     Box(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(if (entry != null) Panel else GlassFill)
+                            .background(if (entry != null) Butter else GlassFill)
                             .border(
                                 if (isToday) 1.5.dp else 1.dp,
                                 if (isToday) Ink else GlassBorder,
@@ -474,7 +477,7 @@ private fun WeekStrip(entries: List<JournalEntry>) {
                         if (entry != null && entry.mood.isNotBlank()) {
                             Text(text = entry.mood)
                         } else if (entry != null) {
-                            FolioIcon(IconKind.CHECK, color = TextSoft, size = 16.dp)
+                            FolioIcon(IconKind.CHECK, color = OnStrong, size = 16.dp)
                         } else {
                             Text(text = "·", color = TextSoft)
                         }

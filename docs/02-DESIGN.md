@@ -16,8 +16,11 @@ Folio should feel like Reebi's notebook, not a plain corporate dashboard. A clea
 Clean structure is still required: clear hierarchy, consistent spacing, readable contrast, tap targets at least 48 dp. Personality on top of structure, not instead of it.
 
 ## Where the code is now
-- The newest code has a light/dark theme engine in `Style.kt` (`FolioColors`, `LightColors`, `DarkColors`, `ThemeController` with the choice saved on the phone): light is "Frosted Slate & Ocean Blue", dark is black and lightest grey.
-- The notebook redesign is the current slice, built on this newest version: notebook tokens go into that theme engine so light and dark change together.
+- The notebook theme is implemented on `design/notebook-theme-v2` inside the existing light/dark engine in `Style.kt` (`FolioColors`, `LightColors`, `DarkColors`, `ThemeController` with the choice saved on the phone).
+- Light: warm paper `#FFF3DF` with dot grid, ink `#20242E` outlines, butter `#FFD94D` buttons and active pill, sticker pink/mint/sky/lilac/peach cards, blue-to-purple hero and student cards, serif headings.
+- Dark: deep plum-ink paper `#1E1B26` with dot grid, muted sticker cards, butter buttons and active pill, same hero gradient.
+- Shared pieces carry the style: `GradientBackground` (dot grid), `GlassCard` (ink outline, hard shadow, optional sticker colour), `GradientButton` (butter pill, hard shadow), `BrandLogo`, `SwitchRow`, `stickerColor(seed)` for stable card colours.
+- Still to do: preview and phone check, then merge.
 
 ## Navigation (built)
 - Floating pill bottom bar with 5 tabs: Home, Projects, Journal, Usage, More.
@@ -45,5 +48,4 @@ For the redesign, theme tokens (paper, ink, pastel card colours, hard shadow) sh
 - Progress bars must mean something: say whether they show share of the day or share of the most-used app, and keep colours tied to the theme or the app, not random.
 
 ## Still to design
-- Notebook versions of every screen, light and dark
 - Subjects and timetable, study timer, reports and charts

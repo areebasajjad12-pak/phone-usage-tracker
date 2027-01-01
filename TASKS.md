@@ -32,8 +32,9 @@ Updated: 1 Jan 2027, to match the newest code brought in from `local-theme-backu
 Agreed direction (1 Jan 2027): Folio should feel like a student notebook, not plain or corporate. Warm paper background, ink outlines, sticker-like pastel cards, playful copy. See `docs/02-DESIGN.md`.
 
 - [x] Bring the newest laptop version into `main` first
-- [ ] Notebook tokens in the existing light/dark theme engine (paper, ink, sticker colours, hard shadows)
-- [ ] Restyle every screen: aligned equal blocks, custom icons instead of emojis (mood picker excepted)
+- [x] Notebook tokens in the existing light/dark theme engine (paper, ink, sticker colours, hard shadows, dot grid, serif headings)
+- [x] Restyle every screen on `design/notebook-theme-v2`: aligned equal blocks, custom icons instead of emojis (mood picker excepted)
+- [ ] Merge the notebook theme pull request after preview/phone check
 - [ ] Check in preview and on the phone when Reebi is ready; fix spacing and contrast
 
 ## Then

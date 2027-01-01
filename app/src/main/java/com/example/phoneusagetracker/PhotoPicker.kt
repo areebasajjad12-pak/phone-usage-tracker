@@ -54,7 +54,7 @@ fun PhotoBox(
         modifier = modifier
             .clip(shape)
             .background(GlassFill)
-            .border(1.dp, GlassBorder, shape)
+            .border(1.5.dp, GlassBorder, shape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

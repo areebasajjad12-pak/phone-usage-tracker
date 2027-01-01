@@ -3,6 +3,7 @@ package com.example.phoneusagetracker
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -101,11 +103,10 @@ fun UsageScreen(
 ) {
     val sorted = apps.sortedByDescending { it.minutes }
     val total = sorted.sumOf { it.minutes }
-    val maxMinutes = sorted.firstOrNull()?.minutes ?: 1
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Title on the left, Refresh button on the right
@@ -114,23 +115,30 @@ fun UsageScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Today",
-                    color = Ink,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Today so far",
+                        color = Ink,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Where did the day go?",
+                        color = TextSoft,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
-                        .background(GlassFill)
+                        .background(Butter)
+                        .border(1.5.dp, GlassBorder, RoundedCornerShape(20.dp))
                         .clickable(onClick = onRefresh)
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     Text(
                         text = if (loading) "Reading..." else "Refresh",
-                        color = Cyan,
+                        color = OnStrong,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -151,18 +159,24 @@ fun UsageScreen(
                 }
             }
         } else {
-            item { TotalCard(totalMinutes = total, topApp = sorted.first().name) }
+            item { TotalCard(totalMinutes = total, topApp = sorted.first().name, topMinutes = sorted.first().minutes) }
             item {
-                Text(
-                    text = "Your apps",
-                    color = Ink,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
+                Column(modifier = Modifier.padding(top = 8.dp)) {
+                    Text(
+                        text = "Your apps",
+                        color = Ink,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Bars show each app's share of today.",
+                        color = TextSoft,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
             items(sorted) { app ->
-                AppRow(app = app, fraction = app.minutes.toFloat() / maxMinutes)
+                AppRow(app = app, fraction = if (total > 0) app.minutes.toFloat() / total else 0f)
             }
         }
     }
@@ -181,7 +195,7 @@ fun PausedScreen(onGoToSettings: () -> Unit, modifier: Modifier = Modifier) {
         IconBubble(icon = IconKind.PAUSE)
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = "Tracking is paused",
+            text = "Tracking is taking a break",
             color = Ink,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
@@ -199,14 +213,21 @@ fun PausedScreen(onGoToSettings: () -> Unit, modifier: Modifier = Modifier) {
 
 // Big card at the top with today's total time
 @Composable
-fun TotalCard(totalMinutes: Int, topApp: String) {
+fun TotalCard(totalMinutes: Int, topApp: String, topMinutes: Int = 0) {
+  Box(modifier = Modifier.fillMaxWidth().padding(end = 3.dp, bottom = 3.dp)) {
+    Box(
+        modifier = Modifier
+            .matchParentSize()
+            .offset(x = 3.dp, y = 3.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Ink)
+    )
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
-            .background(
-                Brush.linearGradient(listOf(HeroA, HeroB))
-            )
+            .background(Brush.linearGradient(listOf(HeroA, HeroB)))
+            .border(1.5.dp, GlassBorder, RoundedCornerShape(28.dp))
             .padding(24.dp)
     ) {
         Column {
@@ -224,12 +245,13 @@ fun TotalCard(totalMinutes: Int, topApp: String) {
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Most used: $topApp",
+                text = if (topMinutes > 0) "$topApp is winning today - ${formatMinutes(topMinutes)} of it." else "Most used: $topApp",
                 color = OnCard,
                 style = MaterialTheme.typography.bodyLarge
             )
         }
     }
+  }
 }
 
 // One row: icon (or a colored circle with a letter), name, time, and a progress bar
@@ -237,8 +259,8 @@ fun TotalCard(totalMinutes: Int, topApp: String) {
 fun AppRow(app: AppUsage, fraction: Float) {
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = GlassFill),
-        border = BorderStroke(1.dp, GlassBorder),
+        colors = CardDefaults.cardColors(containerColor = stickerColor(app.name)),
+        border = BorderStroke(1.5.dp, GlassBorder),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -277,8 +299,9 @@ fun AppRow(app: AppUsage, fraction: Float) {
                 )
                 Text(
                     text = formatMinutes(app.minutes),
-                    color = TextSoft,
-                    style = MaterialTheme.typography.titleMedium
+                    color = Ink,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -287,11 +310,12 @@ fun AppRow(app: AppUsage, fraction: Float) {
                     .fillMaxWidth()
                     .height(10.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Track)
+                    .background(ElevatedCard)
+                    .border(1.5.dp, GlassBorder, RoundedCornerShape(50))
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(fraction)
+                        .fillMaxWidth(fraction.coerceIn(0f, 1f))
                         .height(10.dp)
                         .clip(RoundedCornerShape(50))
                         .background(app.color)

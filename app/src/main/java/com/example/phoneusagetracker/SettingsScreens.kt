@@ -82,7 +82,7 @@ fun SettingsScreen(
         ) {
             // My account
             item {
-                GlassCard {
+                GlassCard(containerColor = StickerSky) {
                     Text(
                         text = profile.name.ifBlank { "Your name" },
                         color = Ink,
@@ -101,7 +101,7 @@ fun SettingsScreen(
 
             // Light or Dark theme choice
             item {
-                GlassCard {
+                GlassCard(containerColor = StickerMint) {
                     Text(
                         text = "Appearance",
                         color = Ink,
@@ -132,7 +132,7 @@ fun SettingsScreen(
 
             // Master switch for phone usage
             item {
-                GlassCard {
+                GlassCard(containerColor = StickerPeach) {
                     SwitchRow(
                         title = "Track my phone usage",
                         subtitle = "When off, the Usage tab is paused and hidden.",
@@ -144,7 +144,7 @@ fun SettingsScreen(
 
             // Real Android permission
             item {
-                GlassCard {
+                GlassCard(containerColor = StickerLilac) {
                     Text(
                         text = "Phone permission",
                         color = Ink,
@@ -182,7 +182,7 @@ fun SettingsScreen(
                 }
             } else {
                 items(apps.sortedBy { it.name.lowercase() }) { app ->
-                    GlassCard {
+                    GlassCard(containerColor = StickerPink) {
                         SwitchRow(
                             title = app.name,
                             subtitle = null,
@@ -195,7 +195,7 @@ fun SettingsScreen(
 
             // Backup & Export
             item {
-                GlassCard {
+                GlassCard(containerColor = GlassFill) {
                     Text(
                         text = "Data & Backup",
                         color = Ink,
@@ -234,7 +234,7 @@ fun SettingsScreen(
                         .height(54.dp)
                         .clip(RoundedCornerShape(27.dp))
                         .background(GlassFill)
-                        .border(1.dp, Danger, RoundedCornerShape(27.dp))
+                        .border(1.5.dp, Danger, RoundedCornerShape(27.dp))
                         .clickable(onClick = onLogout),
                     contentAlignment = Alignment.Center
                 ) {
