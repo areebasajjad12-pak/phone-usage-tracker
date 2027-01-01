@@ -1,20 +1,30 @@
 # Folio
 
-A personal student life app for Android. One place for my student profile card, projects, journal, achievements and certificates, plus a phone usage tracker that shows how my time on studies compares with my time on apps.
+A personal student life app for Android. One place for my student profile card, projects, journal, achievements and certificates, plus a phone usage tracker that shows how much time I spend on apps.
 
-Working code name inside the project: `PhoneusageTracker` (the internal package name stays the same on purpose).
+Working code name inside the project: `PhoneusageTracker` (the internal package name stays the same on purpose). The display name is **Folio**.
 
-**Status (24 Nov 2026):** The app started as a phone usage tracker and is now being turned into a student app. The old design, login screens, dashboard and real phone usage reading are built. The student direction is planned in these documents. Next: rename to Folio, profile card, real login rules, Projects, Journal.
+**Status (1 Jan 2027):** Version 1 and the achievements/certificates part of Version 2 are built in this repo: local account, profile card and photo, Home tiles, Projects, Journal, Usage, More (achievements and certificates), and Settings. Data is saved on the phone; there is no backend or online sync yet. The next design slice is the notebook-inspired look described in `docs/02-DESIGN.md` — warm paper, ink outlines, sticker-like cards and playful copy, instead of a plain corporate style. That redesign is agreed but not yet implemented in this repo.
 
-## What Folio will do
-- Version 1: student profile card with photo, simple login, Projects, Journal, Usage (phone usage inside the app)
-- Version 2: Achievements and Certificates
+> Sync note: check `git status` before editing. Work done in Android Studio is only in this repo after it has been committed and pushed; the laptop copy can be ahead of GitHub.
+
+## What Folio does now
+- Local account: create account and log in with email and password, log out, session remembered on the phone
+- Home: student profile card (photo or initials, university, course, semester, bio, optional student ID) and tiles for projects, journal entries this week, and phone time today
+- Projects: list, detail, add/edit/delete, status, description, photo, tags, start date, notes and labelled links
+- Journal: entries by date with title, text and mood; add/edit/delete
+- Usage: today's real phone usage with app names and icons, most used first, Refresh, tracking switch and hidden apps
+- More: achievements and certificates with issuer, date, description, link and photo; add/edit/delete
+- Settings: edit profile, tracking and permission controls, apps to show, log out
+
+## Roadmap
+- Next: notebook-inspired redesign, starting with the Usage screen, then Home and the other tabs; light and dark versions
 - Version 3: Subjects, assignments and deadlines, timetable, study timer
 - Version 4: Goals and streaks, weekly report (study time against phone time), usage charts
 - Version 5: Google sign-in, online sync, shareable portfolio, friends and classmates
 
 ## Tech
-Kotlin, Jetpack Compose (Material 3), Android Studio. Tested on a Vivo Android phone.
+Kotlin, Jetpack Compose (Material 3), Android Studio. Minimum SDK 24, target/compile SDK 37. No backend, no internet permission and no extra libraries yet. Tested on a Vivo Android phone via APK.
 
 ## How to run it
 See `docs/07-SETUP.md`.
@@ -23,7 +33,7 @@ See `docs/07-SETUP.md`.
 | File | What it is |
 |------|------------|
 | `README.md` | This page |
-| `RULES.md` | How Claude and I work together |
+| `RULES.md` | How AI assistants and I work together |
 | `TASKS.md` | The checklist, one slice at a time |
 | `docs/01-PRD.md` | What we are building and why |
 | `docs/02-DESIGN.md` | Look, screens, components |
@@ -37,4 +47,6 @@ See `docs/07-SETUP.md`.
 | `docs/10-DEBUGGING.md` | Problems we hit and fixes |
 
 ## Repository
-Private GitHub repo: `phone-usage-tracker`.
+GitHub repo: `areebasajjad12-pak/phone-usage-tracker`.
+
+Note (1 Jan 2027): GitHub currently shows this repo as **public**, even though older docs called it private. Confirm that is intentional, or change it in the repo settings.
