@@ -1,40 +1,61 @@
-# Feature Overview
+# Feature Development
 
-Folio organizes student life into five core areas with theme control and local data portability.
+How features get built, one at a time. Each feature has a goal, a way to build it, what it depends on, and a status.
+Updated: 1 Jan 2027, to match the code.
 
-## Version 1 Features
+## How we build a feature
+1. Add it to the PRD if it is new.
+2. Write the small tasks in TASKS.md.
+3. Build the screen with sample data and check the preview.
+4. Add the real logic and the saving.
+5. Build, fix, commit, push.
+6. Test on the phone only when Reebi says she is ready.
 
-### 1. Home Dashboard
-- **Student ID Card**: Gradient card displaying photo, name, university, course, semester, bio, and optional student ID.
-- **Statistics Tiles**: Live counters for total projects, consecutive journal streak days, and today's total screen time.
-- **Quick Access Rows**: Continue working card for active projects, recent journal entries, 7-day week activity strip, and usage glance.
+## Done
+| Feature | Notes |
+|---------|-------|
+| Local account | Create account (name, valid email, password 6+), login checks email + password, salted SHA-256 hash, session remembered, log out |
+| Profile and photo | Edit form, photo picker, photo saved in app, initials fallback, optional student ID hidden by default |
+| Home dashboard | Greeting, profile card, equal stat tiles, continue/recent projects, recent journal, week strip, usage glance (`Hometab.kt`) |
+| Navigation | 5 tabs, floating pill bottom bar, top bar with quick-create menu and Settings gear, back handling |
+| Icons | Custom line icons (`FolioIcons.kt`); emojis only in the journal mood picker |
+| Projects | List/empty state, detail, add/edit/delete, status, description, photo, tags, start date, notes, labelled links |
+| Journal | List newest first/empty state, detail, add/edit/delete, date, title, text, mood |
+| Usage | Usage Access permission screen, real usage with names and icons, most used first, Refresh, paused state, hidden apps |
+| Achievements and Certificates | More tab, list/empty state, detail, add/edit/delete, issuer, date, description, link, photo |
+| Settings | Edit profile, light/dark appearance saved on phone, tracking switch, phone permission, per-app show/hide, JSON backup/export, log out |
+| Previews | Around 20 previews in `Previews.kt`; sample data only in previews |
 
-### 2. Projects Portfolio
-- **Project Cards**: Includes cover photos, status chips, tags, start date, and links (GitHub, live demo, external links).
-- **Status Filter Chips**: Filter by All, Idea, In progress, or Done.
-- **Smart Form**: Dynamic form inputs that hide link fields when project status is marked as "Idea".
+## Current slice: notebook redesign
+| Step | How | Depends on |
+|---------|-----|------------|
+| Newest version into main | Merge `local-theme-backup` with updated docs | Done |
+| Notebook tokens | Paper, ink, sticker colours, hard shadows in the light/dark theme engine | Newest version in main |
+| Every screen | Notebook style, aligned equal blocks, no emoji icons | Tokens |
+| Check | Preview, then phone when Reebi is ready | Theme PR |
 
-### 3. Reflections & Journal
-- **Entry Management**: Log thoughts by date with title and text body.
-- **Mood Selector**: Emoji mood selection (the only location in the app where emojis are used).
-- **Date Navigation**: Easily move between days to inspect past entries.
+Design rule: Folio must not feel plain or corporate. See `02-DESIGN.md`.
 
-### 4. Phone Usage Tracking
-- **Android UsageStats**: Real screen time monitoring powered by Android system APIs.
-- **Privacy Controls**: Master tracking pause switch and per-app visibility controls.
+## Version 3: Study life
+Subjects, assignments and deadlines with reminders, timetable, study timer (start and stop, minutes logged per subject).
 
-### 5. Achievements & Certificates (More Tab)
-- **Credential Showcase**: Organizes achievements and certificates with issuer, date, photo preview, and external link.
+## Version 4: Insight
+Goals and streaks, weekly report comparing study minutes with phone minutes, usage time ranges and charts.
 
-### 6. Application Shell & Navigation
-- **Top Action Bar**: Quick "+" dropdown menu to create items, centered Folio title, and top-right Settings gear icon.
-- **Floating Bottom Bar**: Rounded floating navigation bar with high-contrast active indicators.
+## Version 5: Accounts and sharing
+Google sign-in, backend, online sync, shareable portfolio page, friends and classmates.
 
-### 7. Dual Theme System
-- **Light Theme**: "Frosted Slate & Ocean Blue" palette (`#CFD9E3` background, `#E9EEF3` cards, `#2E6F9E` Ocean Blue highlights, `#12161C` primary text).
-- **Dark Theme**: Minimalist black & lightest grey palette (`#0B0B0D` background, `#16161A` cards, `#F2F2F5` primary text).
-- **Explicit Choice**: Only Light and Dark options in Settings (no default/system theme option).
+## Later ideas
+- Password reset for the local account
+- App lock for the journal
+- Notification history and unseen-message reminders (old plan)
+- Link with the university attendance system
+- Real automated tests (today only template examples exist)
 
-### 8. Data Backup & Export
-- **JSON Serialization**: Exports profile, projects, journal entries, and credentials into a single formatted `folio_backup.json` file.
-- **Android System File Saver**: Integrated with `ActivityResultContracts.CreateDocument("application/json")`.
+## Definition of done (every slice)
+- Builds with no errors
+- Looks right in the preview, with empty states
+- No fake data in the real app
+- Works on the phone (at the testing round)
+- Committed with a clear message and pushed
+- TASKS and docs updated in the same slice
