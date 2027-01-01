@@ -184,7 +184,7 @@ fun IconBubble(icon: IconKind, modifier: Modifier = Modifier) {
             .size(72.dp)
             .clip(CircleShape)
             .background(GlassFill)
-            .border(1.dp, GlassBorder, CircleShape),
+            .border(1.5.dp, GlassBorder, CircleShape),
         contentAlignment = Alignment.Center
     ) {
         FolioIcon(kind = icon, color = TextSoft, size = 32.dp, strokeWidth = 1.8.dp)

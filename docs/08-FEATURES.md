@@ -30,8 +30,8 @@ Updated: 1 Jan 2027, to match the code.
 | Step | How | Depends on |
 |---------|-----|------------|
 | Newest version into main | Merge `local-theme-backup` with updated docs | Done |
-| Notebook tokens | Paper, ink, sticker colours, hard shadows in the light/dark theme engine | Newest version in main |
-| Every screen | Notebook style, aligned equal blocks, no emoji icons | Tokens |
+| Notebook tokens | Paper, ink, sticker colours, hard shadows, dot grid in the light/dark theme engine | Done on `design/notebook-theme-v2` |
+| Every screen | Notebook style, aligned equal blocks, no emoji icons | Done on branch; check pending |
 | Check | Preview, then phone when Reebi is ready | Theme PR |
 
 Design rule: Folio must not feel plain or corporate. See `02-DESIGN.md`.

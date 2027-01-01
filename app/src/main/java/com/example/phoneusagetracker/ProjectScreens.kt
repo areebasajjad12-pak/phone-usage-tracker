@@ -55,10 +55,10 @@ import androidx.compose.ui.unit.dp
 // The color that goes with each status
 @Composable fun statusColor(status: String): Color {
     return when (status) {
-        "Idea" -> Gold
-        "In progress" -> Cyan
-        "Done" -> Color(0xFF10B981)
-        else -> BlueAccent
+        "Idea" -> Butter
+        "In progress" -> StickerSky
+        "Done" -> StickerMint
+        else -> StickerPink
     }
 }
 
@@ -68,21 +68,21 @@ fun StatusChip(status: String, selected: Boolean = true, onClick: (() -> Unit)? 
     val shape = RoundedCornerShape(50)
     val base = Modifier
         .clip(shape)
-        .background(if (selected) ChipBg else GlassFill)
-        .border(1.dp, if (selected) ChipBg else GlassBorder, shape)
+        .background(if (selected) statusColor(status) else GlassFill)
+        .border(1.5.dp, GlassBorder, shape)
     val clickable = if (onClick != null) base.clickable(onClick = onClick) else base
 
     Box(modifier = clickable.padding(horizontal = 12.dp, vertical = 6.dp)) {
         Text(
             text = status,
-            color = if (selected) ChipText else TextSoft,
+            color = if (selected) OnSticker else TextSoft,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold
         )
     }
 }
 
-// A multi-line text box in the same glass style as GlassField
+// A multi-line text box in the same paper style as GlassField
 @Composable
 fun GlassTextArea(value: String, onValueChange: (String) -> Unit, placeholder: String) {
     OutlinedTextField(
@@ -95,7 +95,7 @@ fun GlassTextArea(value: String, onValueChange: (String) -> Unit, placeholder: S
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = ElevatedCard,
             unfocusedContainerColor = ElevatedCard,
-            focusedBorderColor = Ink,
+            focusedBorderColor = Cyan,
             unfocusedBorderColor = GlassBorder,
             focusedTextColor = Ink,
             unfocusedTextColor = Ink,
@@ -161,7 +161,7 @@ fun ProjectsTab(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { GradientButton(text = "+ Add project", onClick = onAdd) }
@@ -214,8 +214,8 @@ fun ProjectCard(
 
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = GlassFill),
-        border = BorderStroke(1.dp, GlassBorder),
+        colors = CardDefaults.cardColors(containerColor = stickerColor(project.title)),
+        border = BorderStroke(1.5.dp, GlassBorder),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -337,7 +337,7 @@ fun ProjectDetailScreen(
                             .fillMaxWidth()
                             .clip(shape)
                             .background(GlassFill)
-                            .border(1.dp, GlassBorder, shape)
+                            .border(1.5.dp, GlassBorder, shape)
                             .clickable { openLink(context, link.url) }
                             .padding(14.dp)
                     ) {
@@ -378,7 +378,7 @@ fun ProjectDetailScreen(
                     .height(54.dp)
                     .clip(deleteShape)
                     .background(GlassFill)
-                    .border(1.dp, Danger, deleteShape)
+                    .border(1.5.dp, Danger, deleteShape)
                     .clickable { confirmDelete = true },
                 contentAlignment = Alignment.Center
             ) {

@@ -427,6 +427,7 @@ fun TopBar(
                     .size(42.dp)
                     .clip(CircleShape)
                     .background(Strong)
+                    .border(1.5.dp, GlassBorder, CircleShape)
                     .clickable { menuOpen = true },
                 contentAlignment = Alignment.Center
             ) {
@@ -485,17 +486,17 @@ fun TopBar(
             modifier = Modifier
                 .size(42.dp)
                 .clip(CircleShape)
-                .background(GlassFill)
-                .border(1.dp, GlassBorder, CircleShape)
+                .background(Butter)
+                .border(1.5.dp, GlassBorder, CircleShape)
                 .clickable(onClick = onGear),
             contentAlignment = Alignment.Center
         ) {
-            FolioIcon(IconKind.GEAR, color = Ink, size = 22.dp, strokeWidth = 1.6.dp)
+            FolioIcon(IconKind.GEAR, color = OnStrong, size = 22.dp, strokeWidth = 1.6.dp)
         }
     }
 }
 
-// The floating pill at the bottom: active tab pill with pure white icons/text
+// The floating pill at the bottom: ink bar, butter active pill, paper inactive icons
 @Composable
 fun FloatingBar(selected: Int, onSelect: (Int) -> Unit) {
     Box(
@@ -509,7 +510,7 @@ fun FloatingBar(selected: Int, onSelect: (Int) -> Unit) {
             modifier = Modifier
                 .clip(RoundedCornerShape(36.dp))
                 .background(Panel)
-                .border(1.dp, PanelBorder, RoundedCornerShape(36.dp))
+                .border(1.5.dp, PanelBorder, RoundedCornerShape(36.dp))
                 .padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -526,7 +527,7 @@ fun FloatingBar(selected: Int, onSelect: (Int) -> Unit) {
                 ) {
                     FolioIcon(
                         kind = tab.icon,
-                        color = if (active) OnStrong else TextSoft,
+                        color = if (active) OnStrong else OnPanel,
                         size = 22.dp,
                         strokeWidth = 1.8.dp
                     )

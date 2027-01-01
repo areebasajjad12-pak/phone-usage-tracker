@@ -4,7 +4,7 @@ A personal student life app for Android. One place for my student profile card, 
 
 Working code name inside the project: `PhoneusageTracker` (the internal package name stays the same on purpose). The display name is **Folio**.
 
-**Status (1 Jan 2027):** Version 1 and the achievements/certificates part of Version 2 are built: local account, Home dashboard, Projects, Journal, Usage, More, light/dark themes, custom icons and JSON backup/export. Data is saved on the phone; there is no backend or online sync yet. The current slice is the notebook-inspired redesign in `docs/02-DESIGN.md` — warm paper, ink outlines, sticker-like cards and playful copy, instead of a plain corporate style.
+**Status (1 Jan 2027):** Version 1 and the achievements/certificates part of Version 2 are built: local account, Home dashboard, Projects, Journal, Usage, More, light/dark themes, custom icons and JSON backup/export. Data is saved on the phone; there is no backend or online sync yet. The notebook-inspired redesign in `docs/02-DESIGN.md` — warm paper, ink outlines, sticker-like cards and playful copy, instead of a plain corporate style — is implemented light and dark on `design/notebook-theme-v2`, pending preview/phone check.
 
 > Sync note: check `git status` before editing. Work done in Android Studio is only in this repo after it has been committed and pushed; the laptop copy can be ahead of GitHub.
 
@@ -18,7 +18,7 @@ Working code name inside the project: `PhoneusageTracker` (the internal package 
 - Settings: edit profile, light/dark appearance, tracking and permission controls, apps to show, JSON backup/export, log out
 
 ## Roadmap
-- Next: notebook-inspired redesign of every screen, light and dark, with aligned blocks and no emoji icons
+- Next: check and merge the notebook theme (aligned blocks, no emoji icons), then Version 3
 - Version 3: Subjects, assignments and deadlines, timetable, study timer
 - Version 4: Goals and streaks, weekly report (study time against phone time), usage charts
 - Version 5: Google sign-in, online sync, shareable portfolio, friends and classmates

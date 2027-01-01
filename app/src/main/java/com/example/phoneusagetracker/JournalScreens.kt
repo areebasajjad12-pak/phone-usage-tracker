@@ -56,7 +56,7 @@ fun JournalTab(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { GradientButton(text = "+ New entry", onClick = onAdd) }
@@ -81,8 +81,8 @@ fun JournalTab(
 fun JournalCard(entry: JournalEntry, onClick: () -> Unit) {
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = GlassFill),
-        border = BorderStroke(1.dp, GlassBorder),
+        colors = CardDefaults.cardColors(containerColor = stickerColor(entry.title + entry.dateMillis)),
+        border = BorderStroke(1.5.dp, GlassBorder),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -187,7 +187,7 @@ fun JournalDetailScreen(
                     .height(54.dp)
                     .clip(deleteShape)
                     .background(GlassFill)
-                    .border(1.dp, Danger, deleteShape)
+                    .border(1.5.dp, Danger, deleteShape)
                     .clickable { confirmDelete = true },
                 contentAlignment = Alignment.Center
             ) {
@@ -294,8 +294,8 @@ fun JournalFormScreen(existing: JournalEntry?, journal: JournalState, onDone: ()
                         modifier = Modifier
                             .size(56.dp)
                             .clip(shape)
-                            .background(if (selected) Cyan.copy(alpha = 0.22f) else GlassFill)
-                            .border(1.dp, if (selected) Cyan else GlassBorder, shape)
+                            .background(if (selected) Butter else GlassFill)
+                            .border(1.5.dp, if (selected) Cyan else GlassBorder, shape)
                             .clickable { mood = if (selected) "" else option },
                         contentAlignment = Alignment.Center
                     ) {

@@ -72,7 +72,7 @@ fun MoreTab(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -129,8 +129,8 @@ fun CredentialCard(
 
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = GlassFill),
-        border = BorderStroke(1.dp, GlassBorder),
+        colors = CardDefaults.cardColors(containerColor = stickerColor(item.title)),
+        border = BorderStroke(1.5.dp, GlassBorder),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -244,7 +244,7 @@ fun CredentialDetailScreen(
                         .fillMaxWidth()
                         .clip(shape)
                         .background(GlassFill)
-                        .border(1.dp, GlassBorder, shape)
+                        .border(1.5.dp, GlassBorder, shape)
                         .clickable { openCredLink(context, item.link) }
                         .padding(14.dp)
                 ) {
@@ -273,7 +273,7 @@ fun CredentialDetailScreen(
                     .height(54.dp)
                     .clip(deleteShape)
                     .background(GlassFill)
-                    .border(1.dp, Danger, deleteShape)
+                    .border(1.5.dp, Danger, deleteShape)
                     .clickable { confirmDelete = true },
                 contentAlignment = Alignment.Center
             ) {

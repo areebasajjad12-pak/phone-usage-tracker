@@ -52,12 +52,12 @@ fun BackHeader(title: String, onBack: () -> Unit) {
             modifier = Modifier
                 .size(42.dp)
                 .clip(CircleShape)
-                .background(GlassFill)
-                .border(1.dp, GlassBorder, CircleShape)
+                .background(Butter)
+                .border(1.5.dp, GlassBorder, CircleShape)
                 .clickable(onClick = onBack),
             contentAlignment = Alignment.Center
         ) {
-            FolioIcon(IconKind.BACK, color = Ink, size = 20.dp)
+            FolioIcon(IconKind.BACK, color = OnStrong, size = 20.dp)
         }
         Spacer(modifier = Modifier.width(14.dp))
         Text(
@@ -72,11 +72,20 @@ fun BackHeader(title: String, onBack: () -> Unit) {
 // The student card at the top of Home: gradient, photo on the left.
 @Composable
 fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Unit)? = null) {
+  Box(modifier = Modifier.fillMaxWidth().padding(end = 3.dp, bottom = 3.dp)) {
+    Box(
+        modifier = Modifier
+            .matchParentSize()
+            .offset(x = 3.dp, y = 3.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(Ink)
+    )
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
             .background(Brush.linearGradient(listOf(CardA, CardB)))
+            .border(1.5.dp, GlassBorder, RoundedCornerShape(28.dp))
     ) {
         // A soft decorative circle in the corner
         Box(
@@ -101,13 +110,13 @@ fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Uni
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(OnCard.copy(alpha = 0.14f))
+                            .background(Butter)
                             .clickable(onClick = onEdit)
                             .padding(horizontal = 14.dp, vertical = 6.dp)
                     ) {
                         Text(
                             text = "Edit",
-                            color = OnCard,
+                            color = OnStrong,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -173,12 +182,12 @@ fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Uni
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
-                                .background(OnCard.copy(alpha = 0.14f))
+                                .background(Butter)
                                 .padding(horizontal = 12.dp, vertical = 4.dp)
                         ) {
                             Text(
                                 text = profile.semester,
-                                color = OnCard,
+                                color = OnStrong,
                                 style = MaterialTheme.typography.labelLarge
                             )
                         }
@@ -200,6 +209,7 @@ fun ProfileCard(profile: Profile, photo: ImageBitmap? = null, onEdit: (() -> Uni
             }
         }
     }
+  }
 }
 
 // ---------- EDIT PROFILE ----------

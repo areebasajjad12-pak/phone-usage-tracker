@@ -1,6 +1,7 @@
 package com.example.phoneusagetracker
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -84,6 +85,7 @@ fun WelcomeScreen(onStart: () -> Unit) {
                         .size(60.dp)
                         .clip(CircleShape)
                         .background(Strong)
+                        .border(1.5.dp, GlassBorder, CircleShape)
                         .clickable(onClick = onStart),
                     contentAlignment = Alignment.Center
                 ) {
