@@ -39,28 +39,28 @@ private val previewProjects = listOf(
     Project(id = "3", title = "Sample idea", status = "Idea")
 )
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "1 Welcome")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "1 Welcome Light")
 @Composable
 fun WelcomePreview() {
-    AppTheme { WelcomeScreen(onStart = {}) }
+    AppTheme(darkTheme = false) { WelcomeScreen(onStart = {}) }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "2 Login")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "2 Login Light")
 @Composable
 fun LoginPreview() {
-    AppTheme { LoginScreen(onLogin = { _, _ -> null }, onCreateAccount = {}) }
+    AppTheme(darkTheme = false) { LoginScreen(onLogin = { _, _ -> null }, onCreateAccount = {}) }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "3 Create account")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "3 Create account Light")
 @Composable
 fun SignupPreview() {
-    AppTheme { SignupScreen(onSubmit = { _, _, _ -> null }, onLogin = {}) }
+    AppTheme(darkTheme = false) { SignupScreen(onSubmit = { _, _, _ -> null }, onLogin = {}) }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "4 Home")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "4 Home Light")
 @Composable
 fun HomePreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         FolioApp(
             state = remember { FolioState(null, previewProfile, previewProjects) },
             accessGranted = true,
@@ -70,10 +70,10 @@ fun HomePreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "5 Edit profile")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "5 Edit profile Light")
 @Composable
 fun EditProfilePreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             EditProfileScreen(
                 state = remember { FolioState(null, previewProfile) },
@@ -83,14 +83,16 @@ fun EditProfilePreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "6 Settings")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "6 Settings Light")
 @Composable
 fun SettingsPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             SettingsScreen(
                 state = remember { FolioState(null, previewProfile) },
                 settings = remember { SettingsState(null) },
+                journalEntries = sampleJournal,
+                credentials = sampleCredentials,
                 apps = sampleApps,
                 onBack = {},
                 onEditProfile = {},
@@ -101,10 +103,10 @@ fun SettingsPreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "7 Usage tab")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "7 Usage tab Light")
 @Composable
 fun UsageTabPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             UsageTab(
                 accessGranted = true,
@@ -120,40 +122,40 @@ fun UsageTabPreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "8 Usage access needed")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "8 Usage access needed Light")
 @Composable
 fun UsageAccessNeededPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             UsageAccessNeeded(onOpenSettings = {})
         }
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "9 Projects list")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "9 Projects list Light")
 @Composable
 fun ProjectsListPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             ProjectsTab(projects = previewProjects, onAdd = {}, onOpen = {})
         }
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "10 Projects empty")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "10 Projects empty Light")
 @Composable
 fun ProjectsEmptyPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             ProjectsTab(projects = emptyList(), onAdd = {}, onOpen = {})
         }
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "11 Project details")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "11 Project details Light")
 @Composable
 fun ProjectDetailPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             ProjectDetailScreen(
                 project = previewProjects.first(),
@@ -165,10 +167,10 @@ fun ProjectDetailPreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "12 Project form")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "12 Project form Light")
 @Composable
 fun ProjectFormPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             ProjectFormScreen(
                 existing = null,
@@ -179,30 +181,30 @@ fun ProjectFormPreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "13 Journal list")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "13 Journal list Light")
 @Composable
 fun JournalListPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             JournalTab(entries = sampleJournal, onAdd = {}, onOpen = {})
         }
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "14 Journal empty")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "14 Journal empty Light")
 @Composable
 fun JournalEmptyPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             JournalTab(entries = emptyList(), onAdd = {}, onOpen = {})
         }
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "15 Journal entry")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "15 Journal entry Light")
 @Composable
 fun JournalDetailPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             JournalDetailScreen(
                 entry = sampleJournal.first(),
@@ -214,10 +216,10 @@ fun JournalDetailPreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "16 Journal form")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "16 Journal form Light")
 @Composable
 fun JournalFormPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             JournalFormScreen(
                 existing = null,
@@ -228,10 +230,10 @@ fun JournalFormPreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "17 More: certificates")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "17 More: certificates Light")
 @Composable
 fun MoreCertificatesPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             MoreTab(
                 items = sampleCredentials,
@@ -244,10 +246,10 @@ fun MoreCertificatesPreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "18 More: empty")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "18 More: empty Light")
 @Composable
 fun MoreEmptyPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             MoreTab(
                 items = emptyList(),
@@ -260,10 +262,10 @@ fun MoreEmptyPreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "19 Certificate details")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "19 Certificate details Light")
 @Composable
 fun CredentialDetailPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             CredentialDetailScreen(
                 item = sampleCredentials.first(),
@@ -275,10 +277,10 @@ fun CredentialDetailPreview() {
     }
 }
 
-@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "20 Certificate form")
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "20 Certificate form Light")
 @Composable
 fun CredentialFormPreview() {
-    AppTheme {
+    AppTheme(darkTheme = false) {
         GradientBackground(brush = innerBrush) {
             CredentialFormScreen(
                 existing = null,
@@ -286,6 +288,77 @@ fun CredentialFormPreview() {
                 state = remember { FolioState(null, previewProfile) },
                 creds = remember { CredentialState(null, sampleCredentials) },
                 onDone = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 720, name = "21 Home empty Light")
+@Composable
+fun HomeEmptyPreview() {
+    AppTheme(darkTheme = false) {
+        GradientBackground(brush = innerBrush) {
+            HomeTab(
+                state = remember { FolioState(null, previewProfile) },
+                projects = emptyList(),
+                entries = emptyList(),
+                apps = emptyList(),
+                accessGranted = false,
+                trackingOn = true,
+                phoneTimeText = "—",
+                onEditProfile = {},
+                onOpenProject = {},
+                onOpenEntry = {},
+                onSeeProjects = {},
+                onSeeJournal = {},
+                onSeeUsage = {},
+                onAddProject = {},
+                onAddEntry = {}
+            )
+        }
+    }
+}
+
+@Preview(
+    showBackground = true,
+    widthDp = 360,
+    heightDp = 720,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    name = "22 Home Dark"
+)
+@Composable
+fun HomeDarkPreview() {
+    AppTheme(darkTheme = true) {
+        FolioApp(
+            state = remember { FolioState(null, previewProfile, previewProjects) },
+            accessGranted = true,
+            onOpenUsageSettings = {},
+            onLogout = {}
+        )
+    }
+}
+
+@Preview(
+    showBackground = true,
+    widthDp = 360,
+    heightDp = 720,
+    uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES,
+    name = "23 Settings Dark"
+)
+@Composable
+fun SettingsDarkPreview() {
+    AppTheme(darkTheme = true) {
+        GradientBackground(brush = innerBrush) {
+            SettingsScreen(
+                state = remember { FolioState(null, previewProfile) },
+                settings = remember { SettingsState(null) },
+                journalEntries = sampleJournal,
+                credentials = sampleCredentials,
+                apps = sampleApps,
+                onBack = {},
+                onEditProfile = {},
+                onManagePermission = {},
+                onLogout = {}
             )
         }
     }

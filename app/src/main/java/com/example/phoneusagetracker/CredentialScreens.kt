@@ -40,15 +40,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-
-private val CredRed = Color(0xFFFF8A80)
 
 private fun openCredLink(context: Context, url: String) {
     try {
@@ -59,7 +56,6 @@ private fun openCredLink(context: Context, url: String) {
 }
 
 // ---------- MORE TAB: achievements and certificates ----------
-// loadImage turns a saved photo name into a picture (the preview has no photos).
 
 @Composable
 fun MoreTab(
@@ -104,7 +100,7 @@ fun MoreTab(
         if (shown.isEmpty()) {
             item {
                 EmptyHint(
-                    emoji = if (isCert) "🎓" else "🏆",
+                    icon = if (isCert) IconKind.CERT else IconKind.TROPHY,
                     title = if (isCert) "No certificates yet" else "No achievements yet",
                     message = if (isCert) {
                         "Add a certificate with its photo, issuer and link."
@@ -153,7 +149,7 @@ fun CredentialCard(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = item.title,
-                    color = Color.White,
+                    color = Ink,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -208,7 +204,6 @@ fun CredentialDetailScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
-            // The whole photo, not cropped
             if (photo != null) {
                 Image(
                     bitmap = photo,
@@ -223,7 +218,7 @@ fun CredentialDetailScreen(
 
             Text(
                 text = item.title,
-                color = Color.White,
+                color = Ink,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -238,7 +233,7 @@ fun CredentialDetailScreen(
 
             if (item.description.isNotBlank()) {
                 Spacer(modifier = Modifier.height(16.dp))
-                Text(text = item.description, color = Color.White)
+                Text(text = item.description, color = Ink)
             }
 
             if (item.link.isNotBlank()) {
@@ -256,7 +251,7 @@ fun CredentialDetailScreen(
                     Column {
                         Text(
                             text = if (item.kind == KIND_CERTIFICATE) "View credential" else "Open link",
-                            color = Color.White,
+                            color = Ink,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
@@ -278,13 +273,13 @@ fun CredentialDetailScreen(
                     .height(54.dp)
                     .clip(deleteShape)
                     .background(GlassFill)
-                    .border(1.dp, CredRed, deleteShape)
+                    .border(1.dp, Danger, deleteShape)
                     .clickable { confirmDelete = true },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "Delete",
-                    color = CredRed,
+                    color = Danger,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleMedium
                 )
@@ -296,15 +291,15 @@ fun CredentialDetailScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            containerColor = Color(0xFF0E1A3D),
-            title = { Text(text = "Delete this ${item.kind.lowercase()}?", color = Color.White) },
+            containerColor = SurfaceSolid,
+            title = { Text(text = "Delete this ${item.kind.lowercase()}?", color = Ink) },
             text = { Text(text = "This cannot be undone.", color = TextSoft) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     onDelete()
                 }) {
-                    Text(text = "Delete", color = CredRed)
+                    Text(text = "Delete", color = Danger)
                 }
             },
             dismissButton = {
@@ -317,7 +312,6 @@ fun CredentialDetailScreen(
 }
 
 // ---------- ADD OR EDIT AN ITEM ----------
-// kind is used for a new item. An existing item keeps its own kind.
 
 @Composable
 fun CredentialFormScreen(
@@ -337,7 +331,6 @@ fun CredentialFormScreen(
     var link by remember { mutableStateOf(existing?.link ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
 
-    // The photo. originalPhoto is the one already saved with this item.
     val originalPhoto = existing?.photoFile ?: ""
     var photoFile by remember { mutableStateOf(originalPhoto) }
     val photo = remember(photoFile) { state.loadImage(photoFile) }
@@ -346,7 +339,6 @@ fun CredentialFormScreen(
         if (newName == null) {
             error = "Could not use that photo. Please try another one."
         } else {
-            // A photo picked earlier but not saved yet is no longer needed
             if (photoFile != originalPhoto) state.discardPhoto(photoFile)
             photoFile = newName
         }
@@ -362,7 +354,6 @@ fun CredentialFormScreen(
         BackHeader(
             title = if (existing == null) "New ${actualKind.lowercase()}" else "Edit ${actualKind.lowercase()}",
             onBack = {
-                // Leaving without saving: throw away a photo picked just now
                 if (photoFile != originalPhoto) state.discardPhoto(photoFile)
                 onDone()
             }
@@ -389,7 +380,7 @@ fun CredentialFormScreen(
             if (photo != null) {
                 Text(
                     text = "Remove photo",
-                    color = CredRed,
+                    color = Danger,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .clickable {
@@ -413,7 +404,7 @@ fun CredentialFormScreen(
 
             if (error != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(text = error ?: "", color = CredRed)
+                Text(text = error ?: "", color = Danger)
             }
 
             Spacer(modifier = Modifier.height(20.dp))

@@ -23,21 +23,23 @@ The project began as a phone usage tracker. On the phone test the usage reading 
 On 1 Jan 2027 the design direction changed too: a cleaner, plainer version of the Usage screen felt too corporate. The agreed direction is notebook-inspired — warm paper, ink outlines, sticker-like pastel cards, playful copy (see `02-DESIGN.md`).
 
 ## 6. Home screen (built)
-- Profile card: photo or initials, full name, university, course, semester chip, short bio.
+- Greeting, then profile card: photo or initials, full name, university, course, semester chip, short bio.
 - Email is stored but not shown on the card face.
 - Student ID is optional and hidden unless turned on.
 - "Complete your card" prompt when university or course is missing.
-- Three tiles under the card: number of projects, journal entries this week, phone time today. (Study time joins later, with the study timer.)
+- Three equal tiles under the card: number of projects, journal streak days, phone time today. (Study time joins later, with the study timer.)
+- Continue/recent projects, recent journal entries, a 7-day week strip and a usage glance.
 
 ## 7. Sections (built)
 | Place | What it is |
 |-------|------------|
-| Home | Profile card and tiles |
+| Home | Dashboard: profile card, stat tiles, recent projects/journal, week strip, usage glance |
 | Projects | List, detail and form: title, status, description, photo, tags, start date, notes, labelled links |
 | Journal | Entries by date: title, text, mood; detail and form screens |
 | Usage | Today's real phone usage, most used first, Refresh, permission and paused states |
 | More | Achievements and Certificates: list, detail and form |
-| Settings (top bar) | Edit profile, tracking switch, phone permission, apps to show, log out |
+| Settings (top bar) | Edit profile, light/dark appearance, tracking switch, phone permission, apps to show, JSON backup/export, log out |
+| Shell | Floating pill bottom bar, top bar with quick-create menu, custom line icons (`FolioIcons.kt`) |
 
 ## 8. Versions
 | Version | What | Status |
@@ -48,7 +50,7 @@ On 1 Jan 2027 the design direction changed too: a cleaner, plainer version of th
 | 3 | Subjects, assignments and deadlines with reminders, timetable, study timer | Planned |
 | 4 | Goals and streaks, weekly report (study against phone time), time ranges and charts | Planned |
 | 5 | Google sign-in, online sync, shareable portfolio, friends and classmates | Planned |
-| Later | Notification history and unseen-message reminders, app lock for the journal, export/backup | Later |
+| Later | Notification history and unseen-message reminders, app lock for the journal | Later |
 
 ## 9. Version 1 requirements (met in code; phone retest pending)
 1. Account: name, valid email and a password of 6+ characters are required to create the local account; login checks email and password; log out available; session remembered.

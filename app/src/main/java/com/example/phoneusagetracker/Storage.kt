@@ -231,4 +231,88 @@ class Storage(context: Context) {
     fun setLoggedIn(value: Boolean) {
         prefs.edit().putBoolean("logged_in", value).apply()
     }
+
+    // ---------- BACKUP & EXPORT ----------
+
+    fun exportBackupJson(
+        profile: Profile?,
+        projects: List<Project>,
+        journalEntries: List<JournalEntry>,
+        credentials: List<Credential>
+    ): String {
+        val root = JSONObject()
+        root.put("version", 1)
+        root.put("exportedAt", System.currentTimeMillis())
+
+        if (profile != null) {
+            val pObj = JSONObject()
+            pObj.put("name", profile.name)
+            pObj.put("email", profile.email)
+            pObj.put("university", profile.university)
+            pObj.put("course", profile.course)
+            pObj.put("semester", profile.semester)
+            pObj.put("bio", profile.bio)
+            pObj.put("studentId", profile.studentId)
+            pObj.put("showStudentId", profile.showStudentId)
+            pObj.put("photoFile", profile.photoFile)
+            root.put("profile", pObj)
+        }
+
+        val projArray = JSONArray()
+        for (p in projects) {
+            val o = JSONObject()
+            o.put("id", p.id)
+            o.put("title", p.title)
+            o.put("description", p.description)
+            o.put("status", p.status)
+            val linksArray = JSONArray()
+            for (l in p.links) {
+                val lo = JSONObject()
+                lo.put("label", l.label)
+                lo.put("url", l.url)
+                linksArray.put(lo)
+            }
+            o.put("links", linksArray)
+            val tagsArray = JSONArray()
+            for (t in p.tags) tagsArray.put(t)
+            o.put("tags", tagsArray)
+            o.put("startDate", p.startDate)
+            o.put("notes", p.notes)
+            o.put("photoFile", p.photoFile)
+            o.put("createdAt", p.createdAt)
+            projArray.put(o)
+        }
+        root.put("projects", projArray)
+
+        val jArray = JSONArray()
+        for (j in journalEntries) {
+            val o = JSONObject()
+            o.put("id", j.id)
+            o.put("dateMillis", j.dateMillis)
+            o.put("title", j.title)
+            o.put("text", j.text)
+            o.put("mood", j.mood)
+            o.put("createdAt", j.createdAt)
+            jArray.put(o)
+        }
+        root.put("journal", jArray)
+
+        val cArray = JSONArray()
+        for (c in credentials) {
+            val o = JSONObject()
+            o.put("id", c.id)
+            o.put("kind", c.kind)
+            o.put("title", c.title)
+            o.put("issuer", c.issuer)
+            o.put("date", c.date)
+            o.put("description", c.description)
+            o.put("link", c.link)
+            o.put("photoFile", c.photoFile)
+            o.put("createdAt", c.createdAt)
+            cArray.put(o)
+        }
+        root.put("credentials", cArray)
+
+        return root.toString(2)
+    }
 }

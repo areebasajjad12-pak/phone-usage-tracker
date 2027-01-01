@@ -45,8 +45,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-private val JournalRed = Color(0xFFFF8A80)
-
 // ---------- JOURNAL TAB: the list ----------
 
 @Composable
@@ -66,7 +64,7 @@ fun JournalTab(
         if (entries.isEmpty()) {
             item {
                 EmptyHint(
-                    emoji = "📓",
+                    icon = IconKind.BOOK,
                     title = "No entries yet",
                     message = "Write about your day, what you learned, or how you feel."
                 )
@@ -94,7 +92,7 @@ fun JournalCard(entry: JournalEntry, onClick: () -> Unit) {
             verticalAlignment = Alignment.Top
         ) {
             Text(
-                text = entry.mood.ifBlank { "📝" },
+                text = entry.mood.ifBlank { "–" },
                 style = MaterialTheme.typography.headlineMedium
             )
             Spacer(modifier = Modifier.width(14.dp))
@@ -109,7 +107,7 @@ fun JournalCard(entry: JournalEntry, onClick: () -> Unit) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = entry.title,
-                        color = Color.White,
+                        color = Ink,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -170,14 +168,14 @@ fun JournalDetailScreen(
                 Spacer(modifier = Modifier.height(14.dp))
                 Text(
                     text = entry.title,
-                    color = Color.White,
+                    color = Ink,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-            Text(text = entry.text, color = Color.White)
+            Text(text = entry.text, color = Ink)
 
             Spacer(modifier = Modifier.height(28.dp))
             GradientButton(text = "Edit entry", onClick = onEdit)
@@ -189,13 +187,13 @@ fun JournalDetailScreen(
                     .height(54.dp)
                     .clip(deleteShape)
                     .background(GlassFill)
-                    .border(1.dp, JournalRed, deleteShape)
+                    .border(1.dp, Danger, deleteShape)
                     .clickable { confirmDelete = true },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = "Delete entry",
-                    color = JournalRed,
+                    color = Danger,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.titleMedium
                 )
@@ -207,15 +205,15 @@ fun JournalDetailScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            containerColor = Color(0xFF0E1A3D),
-            title = { Text(text = "Delete this entry?", color = Color.White) },
+            containerColor = SurfaceSolid,
+            title = { Text(text = "Delete this entry?", color = Ink) },
             text = { Text(text = "This cannot be undone.", color = TextSoft) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     onDelete()
                 }) {
-                    Text(text = "Delete", color = JournalRed)
+                    Text(text = "Delete", color = Danger)
                 }
             },
             dismissButton = {
@@ -267,7 +265,7 @@ fun JournalFormScreen(existing: JournalEntry?, journal: JournalState, onDone: ()
                 DayArrow(label = "‹", enabled = true) { dateMillis = addDays(dateMillis, -1) }
                 Text(
                     text = formatDate(dateMillis),
-                    color = Color.White,
+                    color = Ink,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
@@ -313,7 +311,7 @@ fun JournalFormScreen(existing: JournalEntry?, journal: JournalState, onDone: ()
 
             if (error != null) {
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(text = error ?: "", color = JournalRed)
+                Text(text = error ?: "", color = Danger)
             }
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -342,7 +340,7 @@ private fun DayArrow(label: String, enabled: Boolean, onClick: () -> Unit) {
     ) {
         Text(
             text = label,
-            color = if (enabled) Color.White else Color(0x44FFFFFF),
+            color = if (enabled) Ink else TextSoft,
             style = MaterialTheme.typography.titleLarge
         )
     }
