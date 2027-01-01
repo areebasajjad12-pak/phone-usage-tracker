@@ -48,7 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-private val CredRed = Color(0xFFFF8A80)
+private val CredRed = ErrorInk
 
 private fun openCredLink(context: Context, url: String) {
     try {
@@ -76,7 +76,7 @@ fun MoreTab(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
@@ -95,7 +95,7 @@ fun MoreTab(
         }
 
         item {
-            GradientButton(
+            FolioButton(
                 text = if (isCert) "+ Add certificate" else "+ Add achievement",
                 onClick = onAdd
             )
@@ -133,8 +133,8 @@ fun CredentialCard(
 
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = GlassFill),
-        border = BorderStroke(1.dp, GlassBorder),
+        colors = CardDefaults.cardColors(containerColor = stickerColor(item.title)),
+        border = BorderStroke(1.5.dp, Ink),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -153,7 +153,7 @@ fun CredentialCard(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     text = item.title,
-                    color = Color.White,
+                    color = Ink,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -162,13 +162,13 @@ fun CredentialCard(
                     .joinToString("  ·  ")
                 if (line.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(text = line, color = Cyan, style = MaterialTheme.typography.bodySmall)
+                    Text(text = line, color = Ink, style = MaterialTheme.typography.bodySmall)
                 }
                 if (item.description.isNotBlank()) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = item.description,
-                        color = TextSoft,
+                        color = Ink,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -223,7 +223,7 @@ fun CredentialDetailScreen(
 
             Text(
                 text = item.title,
-                color = Color.White,
+                color = Ink,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -233,12 +233,12 @@ fun CredentialDetailScreen(
                 .joinToString("  ·  ")
             if (line.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(text = line, color = Cyan, style = MaterialTheme.typography.titleSmall)
+                Text(text = line, color = FolioBlue, style = MaterialTheme.typography.titleSmall)
             }
 
             if (item.description.isNotBlank()) {
                 Spacer(modifier = Modifier.height(16.dp))
-                Text(text = item.description, color = Color.White)
+                Text(text = item.description, color = Ink)
             }
 
             if (item.link.isNotBlank()) {
@@ -248,20 +248,20 @@ fun CredentialDetailScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(shape)
-                        .background(GlassFill)
-                        .border(1.dp, GlassBorder, shape)
+                        .background(PaperCard)
+                        .border(1.5.dp, Ink, shape)
                         .clickable { openCredLink(context, item.link) }
                         .padding(14.dp)
                 ) {
                     Column {
                         Text(
                             text = if (item.kind == KIND_CERTIFICATE) "View credential" else "Open link",
-                            color = Color.White,
+                            color = Ink,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             text = item.link,
-                            color = Cyan,
+                            color = FolioBlue,
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -269,7 +269,7 @@ fun CredentialDetailScreen(
             }
 
             Spacer(modifier = Modifier.height(28.dp))
-            GradientButton(text = "Edit", onClick = onEdit)
+            FolioButton(text = "Edit", onClick = onEdit)
             Spacer(modifier = Modifier.height(12.dp))
             val deleteShape = RoundedCornerShape(27.dp)
             Box(
@@ -277,8 +277,8 @@ fun CredentialDetailScreen(
                     .fillMaxWidth()
                     .height(54.dp)
                     .clip(deleteShape)
-                    .background(GlassFill)
-                    .border(1.dp, CredRed, deleteShape)
+                    .background(PaperCard)
+                    .border(1.5.dp, CredRed, deleteShape)
                     .clickable { confirmDelete = true },
                 contentAlignment = Alignment.Center
             ) {
@@ -296,9 +296,9 @@ fun CredentialDetailScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            containerColor = Color(0xFF0E1A3D),
-            title = { Text(text = "Delete this ${item.kind.lowercase()}?", color = Color.White) },
-            text = { Text(text = "This cannot be undone.", color = TextSoft) },
+            containerColor = PaperCard,
+            title = { Text(text = "Delete this ${item.kind.lowercase()}?", color = Ink) },
+            text = { Text(text = "This cannot be undone.", color = InkSoft) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
@@ -309,7 +309,7 @@ fun CredentialDetailScreen(
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) {
-                    Text(text = "Cancel", color = Cyan)
+                    Text(text = "Cancel", color = FolioBlue)
                 }
             }
         )
@@ -401,15 +401,15 @@ fun CredentialFormScreen(
             }
             Spacer(modifier = Modifier.height(14.dp))
 
-            GlassField(title, { title = it }, if (isCert) "Certificate title" else "Achievement title")
+            PaperField(title, { title = it }, if (isCert) "Certificate title" else "Achievement title")
             Spacer(modifier = Modifier.height(12.dp))
-            GlassField(issuer, { issuer = it }, "Issued by (organisation, optional)")
+            PaperField(issuer, { issuer = it }, "Issued by (organisation, optional)")
             Spacer(modifier = Modifier.height(12.dp))
-            GlassField(date, { date = it }, "Date, for example Mar 2026")
+            PaperField(date, { date = it }, "Date, for example Mar 2026")
             Spacer(modifier = Modifier.height(12.dp))
-            GlassTextArea(description, { description = it }, "Short description (optional)")
+            PaperTextArea(description, { description = it }, "Short description (optional)")
             Spacer(modifier = Modifier.height(12.dp))
-            GlassField(link, { link = it }, "Link (optional), https://...")
+            PaperField(link, { link = it }, "Link (optional), https://...")
 
             if (error != null) {
                 Spacer(modifier = Modifier.height(12.dp))
@@ -417,7 +417,7 @@ fun CredentialFormScreen(
             }
 
             Spacer(modifier = Modifier.height(20.dp))
-            GradientButton(
+            FolioButton(
                 text = "Save",
                 onClick = {
                     error = creds.save(

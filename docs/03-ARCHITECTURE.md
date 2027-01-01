@@ -27,7 +27,7 @@ All in `app/src/main/java/com/example/phoneusagetracker/`:
 | `Storage.kt` | Profile/projects JSON, session, image save/load/delete |
 | `UsageRepository.kt` | Reads today's usage from Android |
 | `PhotoPicker.kt` | Photo picker helper |
-| `Style.kt` | Current theme colours and reusable pieces (notebook tokens to be added here or in `ui/theme`) |
+| `Style.kt` | Notebook theme tokens, typography and reusable pieces (`PaperBackground`, `StickerCard`, `FolioButton`, `PaperField`) |
 | `Previews.kt` | Compose previews with sample data, Android Studio only |
 | `ui/theme/` | Template theme files (`Color.kt`, `Theme.kt`, `Type.kt`) |
 

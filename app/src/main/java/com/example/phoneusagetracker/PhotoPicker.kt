@@ -53,8 +53,8 @@ fun PhotoBox(
     Box(
         modifier = modifier
             .clip(shape)
-            .background(GlassFill)
-            .border(1.dp, GlassBorder, shape)
+            .background(StickerSky)
+            .border(1.5.dp, Ink, shape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -68,7 +68,7 @@ fun PhotoBox(
         } else {
             Text(
                 text = hint,
-                color = TextSoft,
+                color = Ink,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(8.dp)
             )

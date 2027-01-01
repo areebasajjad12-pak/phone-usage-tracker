@@ -28,10 +28,8 @@ Updated: 1 Jan 2027, to match the code.
 ## Current slice: notebook redesign
 | Step | How | Depends on |
 |---------|-----|------------|
-| Sync local theme work | Commit and push Android Studio changes | Reebi |
-| Theme tokens | Paper, ink, pastel card colours, hard shadows in one place | Synced code |
-| Usage screen | Notebook style, light first, then check preview/phone | Theme tokens |
-| Home, Projects, Journal, More, Settings | Same style, one screen at a time | Usage approved |
+| Theme tokens | Paper, ink, sticker colours, hard shadows in `Style.kt` | Done on `design/notebook-theme` |
+| Whole app, light | Notebook style on every screen and the bottom bar | Done on branch; preview/phone check pending |
 | Dark version | Notebook style after dark | Light version approved |
 
 Design rule: Folio must not feel plain or corporate. See `02-DESIGN.md`.

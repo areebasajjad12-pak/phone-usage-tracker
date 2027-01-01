@@ -15,9 +15,10 @@ Folio should feel like Reebi's notebook, not a plain corporate dashboard. A clea
 Clean structure is still required: clear hierarchy, consistent spacing, readable contrast, tap targets at least 48 dp. Personality on top of structure, not instead of it.
 
 ## Where the code is now
-- The code in this repo still uses the earlier dark, glassy navy/blue style defined in `Style.kt` (`NavyDark #050B1F`, `NavyMid #0B2A8A`, `SkyGlow #4FA3FF`, `BlueAccent #6C8CFF`, `Cyan #56E0E0`, glass fills and borders, `TextSoft #B8C4E6`).
-- Light-theme and light/dark theme work has been done locally in Android Studio; check it is committed and pushed before redesigning, so the redesign starts from the newest code.
-- The notebook redesign is the current slice. It is agreed, but not yet implemented in this repo. Start with Usage (light), then Home, Projects, Journal, More and Settings, then the dark version.
+- The notebook theme is implemented across the app in light mode on the `design/notebook-theme` branch. Tokens live in `Style.kt`: `Paper #FFF3DF`, `PaperCard #FFFCF4`, `Ink #20242E`, `Butter #FFD94D`, sticker pink/mint/sky/lilac/peach, `FolioBlue #2B5CFF`, `FolioPurple #7C4DFF`, `Coral #FF7A66`.
+- Shared pieces: `PaperBackground` (dot grid), `StickerCard`, `StickerBadge`, `FolioButton`, `PaperField`, `BrandLogo`, `SwitchRow`. Headings use a serif face; body text stays sans.
+- The bottom bar is ink with a butter selected pill. Usage says "Today so far", the hero card says which app "is winning today", and app rows are sticker cards whose bars show share of today.
+- Still to do: preview and phone checks, then the dark notebook version. Any older local light/dark theme work should be compared before merging, so nothing is lost.
 
 ## Navigation (built)
 - Bottom bar with 5 tabs: Home, Projects, Journal, Usage, More.
@@ -32,8 +33,7 @@ Welcome, Login, Create account, Home (profile card, complete-your-card prompt, t
 - In the notebook redesign, keep the ID-card idea but restyle it with paper, ink and sticker colours.
 
 ## Components
-In code today: `AppTheme`, `GradientBackground`, `BrandLogo`, `GradientButton`, `GlassField`, `GlassCard`, `SwitchRow`, `ProfileCard`, `StatTile`, `TotalCard`, `AppRow`, `PausedScreen`, `UsageAccessNeeded`, `TopBar`, `BackHeader`, `StatusChip`, `EmptyHint`, `SectionLabel`, `ComingSoonScreen`.
-For the redesign, theme tokens (paper, ink, pastel card colours, hard shadow) should live in one place so every screen changes together.
+In code today: `AppTheme`, `PaperBackground`, `BrandLogo`, `FolioButton`, `PaperField`, `PaperTextArea`, `StickerCard`, `StickerBadge`, `SwitchRow`, `ProfileCard`, `StatTile`, `TotalCard`, `AppRow`, `PausedScreen`, `UsageAccessNeeded`, `TopBar`, `BackHeader`, `StatusChip`, `EmptyHint`, `SectionLabel`, `ComingSoonScreen`. Theme tokens live in `Style.kt` so every screen changes together.
 
 ## Rules
 - Every Text gets an explicit colour.
@@ -45,5 +45,5 @@ For the redesign, theme tokens (paper, ink, pastel card colours, hard shadow) sh
 - Progress bars must mean something: say whether they show share of the day or share of the most-used app, and keep colours tied to the theme or the app, not random.
 
 ## Still to design
-- Notebook versions of every screen, light and dark
+- Dark notebook version of every screen
 - Subjects and timetable, study timer, reports and charts

@@ -74,7 +74,7 @@ fun HomePreview() {
 @Composable
 fun EditProfilePreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             EditProfileScreen(
                 state = remember { FolioState(null, previewProfile) },
                 onBack = {}
@@ -87,7 +87,7 @@ fun EditProfilePreview() {
 @Composable
 fun SettingsPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             SettingsScreen(
                 state = remember { FolioState(null, previewProfile) },
                 settings = remember { SettingsState(null) },
@@ -105,7 +105,7 @@ fun SettingsPreview() {
 @Composable
 fun UsageTabPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             UsageTab(
                 accessGranted = true,
                 trackingOn = true,
@@ -124,7 +124,7 @@ fun UsageTabPreview() {
 @Composable
 fun UsageAccessNeededPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             UsageAccessNeeded(onOpenSettings = {})
         }
     }
@@ -134,7 +134,7 @@ fun UsageAccessNeededPreview() {
 @Composable
 fun ProjectsListPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             ProjectsTab(projects = previewProjects, onAdd = {}, onOpen = {})
         }
     }
@@ -144,7 +144,7 @@ fun ProjectsListPreview() {
 @Composable
 fun ProjectsEmptyPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             ProjectsTab(projects = emptyList(), onAdd = {}, onOpen = {})
         }
     }
@@ -154,7 +154,7 @@ fun ProjectsEmptyPreview() {
 @Composable
 fun ProjectDetailPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             ProjectDetailScreen(
                 project = previewProjects.first(),
                 onBack = {},
@@ -169,7 +169,7 @@ fun ProjectDetailPreview() {
 @Composable
 fun ProjectFormPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             ProjectFormScreen(
                 existing = null,
                 state = remember { FolioState(null, previewProfile) },
@@ -183,7 +183,7 @@ fun ProjectFormPreview() {
 @Composable
 fun JournalListPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             JournalTab(entries = sampleJournal, onAdd = {}, onOpen = {})
         }
     }
@@ -193,7 +193,7 @@ fun JournalListPreview() {
 @Composable
 fun JournalEmptyPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             JournalTab(entries = emptyList(), onAdd = {}, onOpen = {})
         }
     }
@@ -203,7 +203,7 @@ fun JournalEmptyPreview() {
 @Composable
 fun JournalDetailPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             JournalDetailScreen(
                 entry = sampleJournal.first(),
                 onBack = {},
@@ -218,7 +218,7 @@ fun JournalDetailPreview() {
 @Composable
 fun JournalFormPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             JournalFormScreen(
                 existing = null,
                 journal = remember { JournalState(null, sampleJournal) },
@@ -232,7 +232,7 @@ fun JournalFormPreview() {
 @Composable
 fun MoreCertificatesPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             MoreTab(
                 items = sampleCredentials,
                 kind = KIND_CERTIFICATE,
@@ -248,7 +248,7 @@ fun MoreCertificatesPreview() {
 @Composable
 fun MoreEmptyPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             MoreTab(
                 items = emptyList(),
                 kind = KIND_ACHIEVEMENT,
@@ -264,7 +264,7 @@ fun MoreEmptyPreview() {
 @Composable
 fun CredentialDetailPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             CredentialDetailScreen(
                 item = sampleCredentials.first(),
                 onBack = {},
@@ -279,7 +279,7 @@ fun CredentialDetailPreview() {
 @Composable
 fun CredentialFormPreview() {
     AppTheme {
-        GradientBackground(brush = innerBrush) {
+        PaperBackground {
             CredentialFormScreen(
                 existing = null,
                 kind = KIND_CERTIFICATE,

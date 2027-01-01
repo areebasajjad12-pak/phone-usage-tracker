@@ -31,14 +31,13 @@ Updated: 1 Jan 2027, to match the code in this repo. The laptop copy may be ahea
 ## Now: design slice — notebook Folio
 Agreed direction (1 Jan 2027): Folio should feel like a student notebook, not plain or corporate. Warm paper background, ink outlines, sticker-like pastel cards, playful copy. See `docs/02-DESIGN.md`.
 
-- [ ] Push any local theme work first, so the redesign starts from the newest code
-- [ ] Define the notebook theme tokens (paper, ink, accent colours, card style) in one place
-- [ ] Redesign the Usage screen in the notebook style (light first)
-- [ ] Check Usage in preview and on the phone when Reebi is ready; fix spacing and contrast
-- [ ] Carry the same style to Home, then Projects, Journal, More and Settings
+- [x] Define the notebook theme tokens (paper, ink, sticker colours, hard shadows) in `Style.kt`
+- [x] Redesign the Usage screen in the notebook style (light): "Today so far", hero card, sticker app rows, share-of-today bars
+- [x] Carry the same style to Welcome/Login/Signup, Home, Projects, Journal, More, Settings, forms, dialogs and the bottom bar
+- [ ] Check every screen in preview and on the phone when Reebi is ready; fix spacing and contrast
 - [ ] Dark version of the notebook style
-- [ ] Update previews so every screen shows the new style
-- [ ] Commit and push after each working screen
+- [x] Previews use the new theme through `AppTheme` and `PaperBackground`
+- [ ] Merge the `design/notebook-theme` pull request after review
 
 ## Then
 - [ ] Phone test round (only when Reebi says she is ready) — use `docs/09-TESTING.md`

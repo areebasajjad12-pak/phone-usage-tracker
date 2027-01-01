@@ -56,26 +56,26 @@ fun SettingsScreen(
         ) {
             // My account
             item {
-                GlassCard {
+                StickerCard(containerColor = StickerSky) {
                     Text(
                         text = profile.name.ifBlank { "Your name" },
-                        color = Color.White,
+                        color = Ink,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
                         text = profile.email,
-                        color = TextSoft,
+                        color = InkSoft,
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(modifier = Modifier.height(14.dp))
-                    GradientButton(text = "Edit profile", onClick = onEditProfile)
+                    FolioButton(text = "Edit profile", onClick = onEditProfile)
                 }
             }
 
             // Master switch for phone usage
             item {
-                GlassCard {
+                StickerCard(containerColor = StickerMint) {
                     SwitchRow(
                         title = "Track my phone usage",
                         subtitle = "When off, the Usage tab is paused and hidden.",
@@ -87,10 +87,10 @@ fun SettingsScreen(
 
             // Real Android permission
             item {
-                GlassCard {
+                StickerCard(containerColor = StickerPeach) {
                     Text(
                         text = "Phone permission",
-                        color = Color.White,
+                        color = Ink,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -98,11 +98,11 @@ fun SettingsScreen(
                     Text(
                         text = "Android keeps the real Usage Access switch. " +
                                 "To turn it off completely, open the phone settings.",
-                        color = TextSoft,
+                        color = InkSoft,
                         style = MaterialTheme.typography.bodySmall
                     )
                     Spacer(modifier = Modifier.height(14.dp))
-                    GradientButton(text = "Manage in phone settings", onClick = onManagePermission)
+                    FolioButton(text = "Manage in phone settings", onClick = onManagePermission)
                 }
             }
 
@@ -110,7 +110,7 @@ fun SettingsScreen(
             item {
                 Text(
                     text = "Apps to show",
-                    color = Color.White,
+                    color = Ink,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 8.dp)
@@ -120,12 +120,12 @@ fun SettingsScreen(
                 item {
                     Text(
                         text = "Apps you use today will appear here.",
-                        color = TextSoft
+                        color = InkSoft
                     )
                 }
             } else {
                 items(apps.sortedBy { it.name.lowercase() }) { app ->
-                    GlassCard {
+                    StickerCard {
                         SwitchRow(
                             title = app.name,
                             subtitle = null,
@@ -144,14 +144,14 @@ fun SettingsScreen(
                         .fillMaxWidth()
                         .height(54.dp)
                         .clip(RoundedCornerShape(27.dp))
-                        .background(GlassFill)
-                        .border(1.dp, Color(0xFFFF8A80), RoundedCornerShape(27.dp))
+                        .background(PaperCard)
+                        .border(1.5.dp, ErrorInk, RoundedCornerShape(27.dp))
                         .clickable(onClick = onLogout),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "Log out",
-                        color = Color(0xFFFF8A80),
+                        color = ErrorInk,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium
                     )

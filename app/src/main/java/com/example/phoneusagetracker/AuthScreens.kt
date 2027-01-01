@@ -1,6 +1,7 @@
 package com.example.phoneusagetracker
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,13 +36,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 
-private val ErrorColor = Color(0xFFFF8A80)
+private val ErrorColor = ErrorInk
 
 // ---------- WELCOME SCREEN ----------
 
 @Composable
 fun WelcomeScreen(onStart: () -> Unit) {
-    GradientBackground {
+    PaperBackground {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -53,24 +54,30 @@ fun WelcomeScreen(onStart: () -> Unit) {
             Spacer(modifier = Modifier.weight(1f))
             Text(
                 text = "YOUR PERSONAL STUDENT SPACE",
-                color = TextSoft,
+                color = InkSoft,
                 style = MaterialTheme.typography.labelLarge
             )
+            Spacer(modifier = Modifier.height(14.dp))
+            Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                StickerBadge("projects", StickerPink)
+                StickerBadge("journal", StickerMint)
+                StickerBadge("phone time", StickerSky)
+            }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = buildAnnotatedString {
                     append("Your Student\n")
-                    withStyle(SpanStyle(color = Cyan)) { append("Life") }
+                    withStyle(SpanStyle(color = FolioBlue)) { append("Life") }
                     append("\nin One Place!")
                 },
-                color = Color.White,
+                color = Ink,
                 style = MaterialTheme.typography.displayMedium,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "Your profile, projects, journal and phone time, together in Folio.",
-                color = TextSoft
+                color = InkSoft
             )
             Spacer(modifier = Modifier.height(32.dp))
             Row(
@@ -79,20 +86,21 @@ fun WelcomeScreen(onStart: () -> Unit) {
             ) {
                 Text(
                     text = "Get started",
-                    color = TextSoft,
+                    color = InkSoft,
                     modifier = Modifier.weight(1f)
                 )
                 Box(
                     modifier = Modifier
                         .size(60.dp)
                         .clip(CircleShape)
-                        .background(accentBrush)
+                        .background(Butter)
+                        .border(1.5.dp, Ink, CircleShape)
                         .clickable(onClick = onStart),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = "→",
-                        color = NavyDark,
+                        color = Ink,
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold
                     )
@@ -114,7 +122,7 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
-    GradientBackground {
+    PaperBackground {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -129,21 +137,21 @@ fun LoginScreen(
             BrandLogo()
             Spacer(modifier = Modifier.height(72.dp))
             Text(
-                text = "Hi There!",
-                color = Color.White,
+                text = "Hi there!",
+                color = Ink,
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Log in to your Folio.", color = TextSoft)
+            Text(text = "Log in to your Folio.", color = InkSoft)
             Spacer(modifier = Modifier.height(28.dp))
-            GlassField(email, { email = it }, "Email address")
+            PaperField(email, { email = it }, "Email address")
             Spacer(modifier = Modifier.height(12.dp))
-            GlassField(password, { password = it }, "Password", isPassword = true)
+            PaperField(password, { password = it }, "Password", isPassword = true)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Forgot Password?",
-                color = Cyan,
+                color = FolioBlue,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier
                     .align(Alignment.End)
@@ -157,16 +165,16 @@ fun LoginScreen(
                 Text(text = error ?: "", color = ErrorColor, textAlign = TextAlign.Center)
             }
             Spacer(modifier = Modifier.height(24.dp))
-            GradientButton(
+            FolioButton(
                 text = "Log in",
                 onClick = { error = onLogin(email, password) }
             )
             Spacer(modifier = Modifier.height(20.dp))
             Row {
-                Text(text = "Create an account? ", color = TextSoft)
+                Text(text = "Create an account? ", color = InkSoft)
                 Text(
                     text = "Sign Up",
-                    color = Cyan,
+                    color = FolioBlue,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable(onClick = onCreateAccount)
                 )
@@ -188,7 +196,7 @@ fun SignupScreen(
     var password by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
-    GradientBackground {
+    PaperBackground {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -203,38 +211,38 @@ fun SignupScreen(
             BrandLogo()
             Spacer(modifier = Modifier.height(72.dp))
             Text(
-                text = "Create an Account",
-                color = Color.White,
+                text = "Start your Folio",
+                color = Ink,
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Your account stays on this phone. Choose a password of at least 6 characters.",
-                color = TextSoft,
+                color = InkSoft,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(28.dp))
-            GlassField(name, { name = it }, "Full name")
+            PaperField(name, { name = it }, "Full name")
             Spacer(modifier = Modifier.height(12.dp))
-            GlassField(email, { email = it }, "Email address")
+            PaperField(email, { email = it }, "Email address")
             Spacer(modifier = Modifier.height(12.dp))
-            GlassField(password, { password = it }, "Password", isPassword = true)
+            PaperField(password, { password = it }, "Password", isPassword = true)
             if (error != null) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(text = error ?: "", color = ErrorColor, textAlign = TextAlign.Center)
             }
             Spacer(modifier = Modifier.height(24.dp))
-            GradientButton(
+            FolioButton(
                 text = "Continue",
                 onClick = { error = onSubmit(name, email, password) }
             )
             Spacer(modifier = Modifier.height(20.dp))
             Row {
-                Text(text = "Have an account? ", color = TextSoft)
+                Text(text = "Have an account? ", color = InkSoft)
                 Text(
                     text = "Log in",
-                    color = Cyan,
+                    color = FolioBlue,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable(onClick = onLogin)
                 )

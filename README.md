@@ -4,7 +4,7 @@ A personal student life app for Android. One place for my student profile card, 
 
 Working code name inside the project: `PhoneusageTracker` (the internal package name stays the same on purpose). The display name is **Folio**.
 
-**Status (1 Jan 2027):** Version 1 and the achievements/certificates part of Version 2 are built in this repo: local account, profile card and photo, Home tiles, Projects, Journal, Usage, More (achievements and certificates), and Settings. Data is saved on the phone; there is no backend or online sync yet. The next design slice is the notebook-inspired look described in `docs/02-DESIGN.md` — warm paper, ink outlines, sticker-like cards and playful copy, instead of a plain corporate style. That redesign is agreed but not yet implemented in this repo.
+**Status (1 Jan 2027):** Version 1 and the achievements/certificates part of Version 2 are built in this repo: local account, profile card and photo, Home tiles, Projects, Journal, Usage, More (achievements and certificates), and Settings. Data is saved on the phone; there is no backend or online sync yet. The notebook-inspired look described in `docs/02-DESIGN.md` — warm paper, ink outlines, sticker-like cards and playful copy, instead of a plain corporate style — is implemented across the app in light mode on the `design/notebook-theme` branch. The dark notebook version is still to do.
 
 > Sync note: check `git status` before editing. Work done in Android Studio is only in this repo after it has been committed and pushed; the laptop copy can be ahead of GitHub.
 
@@ -18,7 +18,7 @@ Working code name inside the project: `PhoneusageTracker` (the internal package 
 - Settings: edit profile, tracking and permission controls, apps to show, log out
 
 ## Roadmap
-- Next: notebook-inspired redesign, starting with the Usage screen, then Home and the other tabs; light and dark versions
+- Next: check the notebook theme in preview and on the phone, then build the dark notebook version
 - Version 3: Subjects, assignments and deadlines, timetable, study timer
 - Version 4: Goals and streaks, weekly report (study time against phone time), usage charts
 - Version 5: Google sign-in, online sync, shareable portfolio, friends and classmates

@@ -45,7 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-private val JournalRed = Color(0xFFFF8A80)
+private val JournalRed = ErrorInk
 
 // ---------- JOURNAL TAB: the list ----------
 
@@ -58,10 +58,10 @@ fun JournalTab(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { GradientButton(text = "+ New entry", onClick = onAdd) }
+        item { FolioButton(text = "+ New entry", onClick = onAdd) }
 
         if (entries.isEmpty()) {
             item {
@@ -83,8 +83,8 @@ fun JournalTab(
 fun JournalCard(entry: JournalEntry, onClick: () -> Unit) {
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = GlassFill),
-        border = BorderStroke(1.dp, GlassBorder),
+        colors = CardDefaults.cardColors(containerColor = stickerColor(entry.title + entry.dateMillis)),
+        border = BorderStroke(1.5.dp, Ink),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -101,7 +101,7 @@ fun JournalCard(entry: JournalEntry, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = formatDate(entry.dateMillis),
-                    color = Cyan,
+                    color = Ink,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -109,7 +109,7 @@ fun JournalCard(entry: JournalEntry, onClick: () -> Unit) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = entry.title,
-                        color = Color.White,
+                        color = Ink,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
@@ -119,7 +119,7 @@ fun JournalCard(entry: JournalEntry, onClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = entry.text,
-                    color = TextSoft,
+                    color = Ink,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -160,7 +160,7 @@ fun JournalDetailScreen(
                 }
                 Text(
                     text = formatDate(entry.dateMillis),
-                    color = Cyan,
+                    color = FolioBlue,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -170,17 +170,17 @@ fun JournalDetailScreen(
                 Spacer(modifier = Modifier.height(14.dp))
                 Text(
                     text = entry.title,
-                    color = Color.White,
+                    color = Ink,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-            Text(text = entry.text, color = Color.White)
+            Text(text = entry.text, color = Ink)
 
             Spacer(modifier = Modifier.height(28.dp))
-            GradientButton(text = "Edit entry", onClick = onEdit)
+            FolioButton(text = "Edit entry", onClick = onEdit)
             Spacer(modifier = Modifier.height(12.dp))
             val deleteShape = RoundedCornerShape(27.dp)
             Box(
@@ -188,8 +188,8 @@ fun JournalDetailScreen(
                     .fillMaxWidth()
                     .height(54.dp)
                     .clip(deleteShape)
-                    .background(GlassFill)
-                    .border(1.dp, JournalRed, deleteShape)
+                    .background(PaperCard)
+                    .border(1.5.dp, JournalRed, deleteShape)
                     .clickable { confirmDelete = true },
                 contentAlignment = Alignment.Center
             ) {
@@ -207,9 +207,9 @@ fun JournalDetailScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            containerColor = Color(0xFF0E1A3D),
-            title = { Text(text = "Delete this entry?", color = Color.White) },
-            text = { Text(text = "This cannot be undone.", color = TextSoft) },
+            containerColor = PaperCard,
+            title = { Text(text = "Delete this entry?", color = Ink) },
+            text = { Text(text = "This cannot be undone.", color = InkSoft) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
@@ -220,7 +220,7 @@ fun JournalDetailScreen(
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) {
-                    Text(text = "Cancel", color = Cyan)
+                    Text(text = "Cancel", color = FolioBlue)
                 }
             }
         )
@@ -267,7 +267,7 @@ fun JournalFormScreen(existing: JournalEntry?, journal: JournalState, onDone: ()
                 DayArrow(label = "‹", enabled = true) { dateMillis = addDays(dateMillis, -1) }
                 Text(
                     text = formatDate(dateMillis),
-                    color = Color.White,
+                    color = Ink,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
@@ -280,7 +280,7 @@ fun JournalFormScreen(existing: JournalEntry?, journal: JournalState, onDone: ()
             Spacer(modifier = Modifier.height(18.dp))
             Text(
                 text = "How was your day?",
-                color = Cyan,
+                color = FolioBlue,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -296,8 +296,8 @@ fun JournalFormScreen(existing: JournalEntry?, journal: JournalState, onDone: ()
                         modifier = Modifier
                             .size(56.dp)
                             .clip(shape)
-                            .background(if (selected) Cyan.copy(alpha = 0.22f) else GlassFill)
-                            .border(1.dp, if (selected) Cyan else GlassBorder, shape)
+                            .background(if (selected) Butter else PaperCard)
+                            .border(1.5.dp, if (selected) FolioBlue else Ink, shape)
                             .clickable { mood = if (selected) "" else option },
                         contentAlignment = Alignment.Center
                     ) {
@@ -307,9 +307,9 @@ fun JournalFormScreen(existing: JournalEntry?, journal: JournalState, onDone: ()
             }
 
             Spacer(modifier = Modifier.height(18.dp))
-            GlassField(title, { title = it }, "Title (optional)")
+            PaperField(title, { title = it }, "Title (optional)")
             Spacer(modifier = Modifier.height(12.dp))
-            GlassTextArea(text, { text = it }, "Write about your day...")
+            PaperTextArea(text, { text = it }, "Write about your day...")
 
             if (error != null) {
                 Spacer(modifier = Modifier.height(12.dp))
@@ -317,7 +317,7 @@ fun JournalFormScreen(existing: JournalEntry?, journal: JournalState, onDone: ()
             }
 
             Spacer(modifier = Modifier.height(20.dp))
-            GradientButton(
+            FolioButton(
                 text = "Save",
                 onClick = {
                     error = journal.save(existing?.id, dateMillis, title, text, mood)
@@ -336,13 +336,13 @@ private fun DayArrow(label: String, enabled: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .size(42.dp)
             .clip(CircleShape)
-            .background(GlassFill)
+            .background(PaperCard)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = label,
-            color = if (enabled) Color.White else Color(0x44FFFFFF),
+            color = if (enabled) Ink else Ink.copy(alpha = 0.25f),
             style = MaterialTheme.typography.titleLarge
         )
     }

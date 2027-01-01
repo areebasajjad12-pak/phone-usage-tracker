@@ -2,6 +2,7 @@ package com.example.phoneusagetracker
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -212,7 +213,7 @@ fun FolioApp(
         else -> formatMinutes(visibleApps.sumOf { it.minutes })
     }
 
-    GradientBackground(brush = innerBrush) {
+    PaperBackground {
         if (showEditProfile) {
             EditProfileScreen(state = state, onBack = { showEditProfile = false })
         } else if (showSettings) {
@@ -304,12 +305,12 @@ fun FolioApp(
                 containerColor = Color.Transparent,
                 topBar = {
                     TopBar(
-                        title = if (selectedTab == 0) "Folio" else tabs[selectedTab].label,
+                        title = if (selectedTab == 0) "Folio ✿" else tabs[selectedTab].label,
                         onGear = { showSettings = true }
                     )
                 },
                 bottomBar = {
-                    NavigationBar(containerColor = Color(0xCC050B1F)) {
+                    NavigationBar(containerColor = Ink) {
                         tabs.forEachIndexed { index, tab ->
                             NavigationBarItem(
                                 selected = selectedTab == index,
@@ -317,9 +318,11 @@ fun FolioApp(
                                 icon = { Text(tab.emoji) },
                                 label = { Text(tab.label) },
                                 colors = NavigationBarItemDefaults.colors(
-                                    selectedTextColor = Cyan,
-                                    unselectedTextColor = TextSoft,
-                                    indicatorColor = Color(0x331E6BFF)
+                                    selectedTextColor = Butter,
+                                    selectedIconColor = Ink,
+                                    unselectedTextColor = Paper,
+                                    unselectedIconColor = Paper,
+                                    indicatorColor = Butter
                                 )
                             )
                         }
@@ -395,7 +398,7 @@ fun TopBar(title: String, onGear: () -> Unit) {
     ) {
         Text(
             text = title,
-            color = Color.White,
+            color = Ink,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f)
@@ -404,7 +407,8 @@ fun TopBar(title: String, onGear: () -> Unit) {
             modifier = Modifier
                 .size(42.dp)
                 .clip(CircleShape)
-                .background(GlassFill)
+                .background(Butter)
+                .border(1.5.dp, Ink, CircleShape)
                 .clickable(onClick = onGear),
             contentAlignment = Alignment.Center
         ) {
@@ -425,6 +429,6 @@ fun ComingSoonScreen(emoji: String, message: String, modifier: Modifier = Modifi
     ) {
         Text(text = emoji, style = MaterialTheme.typography.displayMedium)
         Spacer(modifier = Modifier.height(12.dp))
-        Text(text = message, color = TextSoft, textAlign = TextAlign.Center)
+        Text(text = message, color = InkSoft, textAlign = TextAlign.Center)
     }
 }

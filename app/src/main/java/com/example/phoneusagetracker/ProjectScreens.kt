@@ -52,15 +52,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-private val ErrorRed = Color(0xFFFF8A80)
+private val ErrorRed = ErrorInk
 
 // The color that goes with each status
 fun statusColor(status: String): Color {
     return when (status) {
-        "Idea" -> Color(0xFFFFB74D)
-        "In progress" -> Cyan
-        "Done" -> Color(0xFF66BB6A)
-        else -> BlueAccent
+        "Idea" -> Butter
+        "In progress" -> StickerSky
+        "Done" -> StickerMint
+        else -> StickerPink
     }
 }
 
@@ -71,38 +71,38 @@ fun StatusChip(status: String, selected: Boolean = true, onClick: (() -> Unit)? 
     val shape = RoundedCornerShape(50)
     val base = Modifier
         .clip(shape)
-        .background(if (selected) color.copy(alpha = 0.22f) else GlassFill)
-        .border(1.dp, if (selected) color else GlassBorder, shape)
+        .background(if (selected) color else PaperCard)
+        .border(1.5.dp, Ink, shape)
     val clickable = if (onClick != null) base.clickable(onClick = onClick) else base
 
     Box(modifier = clickable.padding(horizontal = 12.dp, vertical = 6.dp)) {
         Text(
             text = status,
-            color = if (selected) color else TextSoft,
+            color = Ink,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold
         )
     }
 }
 
-// A multi-line text box in the same glass style as GlassField
+// A multi-line text box in the same paper style as PaperField
 @Composable
-fun GlassTextArea(value: String, onValueChange: (String) -> Unit, placeholder: String) {
+fun PaperTextArea(value: String, onValueChange: (String) -> Unit, placeholder: String) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        placeholder = { Text(placeholder, color = TextSoft) },
+        placeholder = { Text(placeholder, color = InkSoft) },
         minLines = 3,
         maxLines = 8,
         shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = GlassFill,
-            unfocusedContainerColor = GlassFill,
-            focusedBorderColor = Cyan,
-            unfocusedBorderColor = GlassBorder,
-            focusedTextColor = Color.White,
-            unfocusedTextColor = Color.White,
-            cursorColor = Cyan
+            focusedContainerColor = PaperCard,
+            unfocusedContainerColor = PaperCard,
+            focusedBorderColor = FolioBlue,
+            unfocusedBorderColor = Ink,
+            focusedTextColor = Ink,
+            unfocusedTextColor = Ink,
+            cursorColor = Coral
         ),
         modifier = Modifier.fillMaxWidth()
     )
@@ -111,6 +111,7 @@ fun GlassTextArea(value: String, onValueChange: (String) -> Unit, placeholder: S
 // A friendly message when a list has nothing in it
 @Composable
 fun EmptyHint(emoji: String, title: String, message: String) {
+  StickerCard(containerColor = StickerPeach) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -121,20 +122,21 @@ fun EmptyHint(emoji: String, title: String, message: String) {
         Spacer(modifier = Modifier.height(12.dp))
         Text(
             text = title,
-            color = Color.White,
+            color = Ink,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
         Spacer(modifier = Modifier.height(6.dp))
-        Text(text = message, color = TextSoft, textAlign = TextAlign.Center)
+        Text(text = message, color = InkSoft, textAlign = TextAlign.Center)
     }
+  }
 }
 
 @Composable
 private fun SectionLabel(text: String) {
     Text(
-        text = text,
-        color = Cyan,
+        text = "✿ " + text.uppercase(),
+        color = Ink,
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(top = 18.dp, bottom = 6.dp)
@@ -165,10 +167,10 @@ fun ProjectsTab(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { GradientButton(text = "+ Add project", onClick = onAdd) }
+        item { FolioButton(text = "+ Add project", onClick = onAdd) }
 
         if (projects.isNotEmpty()) {
             item {
@@ -193,7 +195,7 @@ fun ProjectsTab(
                 )
             }
         } else if (shown.isEmpty()) {
-            item { Text(text = "No projects with this status.", color = TextSoft) }
+            item { Text(text = "No projects with this status.", color = InkSoft) }
         } else {
             items(shown, key = { it.id }) { project ->
                 ProjectCard(
@@ -218,8 +220,8 @@ fun ProjectCard(
 
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = GlassFill),
-        border = BorderStroke(1.dp, GlassBorder),
+        colors = CardDefaults.cardColors(containerColor = stickerColor(project.title)),
+        border = BorderStroke(1.5.dp, Ink),
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -240,7 +242,7 @@ fun ProjectCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = project.title,
-                        color = Color.White,
+                        color = Ink,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f)
@@ -252,7 +254,7 @@ fun ProjectCard(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = project.description,
-                        color = TextSoft,
+                        color = Ink,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -261,7 +263,7 @@ fun ProjectCard(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = project.tags.joinToString("  ·  "),
-                        color = Cyan,
+                        color = Ink,
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -315,7 +317,7 @@ fun ProjectDetailScreen(
 
             Text(
                 text = project.title,
-                color = Color.White,
+                color = Ink,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -324,13 +326,13 @@ fun ProjectDetailScreen(
                 StatusChip(status = project.status)
                 if (project.startDate.isNotBlank()) {
                     Spacer(modifier = Modifier.width(12.dp))
-                    Text(text = "Started ${project.startDate}", color = TextSoft)
+                    Text(text = "Started ${project.startDate}", color = InkSoft)
                 }
             }
 
             if (project.description.isNotBlank()) {
                 SectionLabel("About")
-                Text(text = project.description, color = Color.White)
+                Text(text = project.description, color = Ink)
             }
 
             if (project.links.isNotEmpty()) {
@@ -341,20 +343,20 @@ fun ProjectDetailScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(shape)
-                            .background(GlassFill)
-                            .border(1.dp, GlassBorder, shape)
+                            .background(PaperCard)
+                            .border(1.5.dp, Ink, shape)
                             .clickable { openLink(context, link.url) }
                             .padding(14.dp)
                     ) {
                         Column {
                             Text(
                                 text = link.label,
-                                color = Color.White,
+                                color = Ink,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
                                 text = link.url,
-                                color = Cyan,
+                                color = FolioBlue,
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -365,16 +367,16 @@ fun ProjectDetailScreen(
 
             if (project.tags.isNotEmpty()) {
                 SectionLabel("Tools and tags")
-                Text(text = project.tags.joinToString("  ·  "), color = Color.White)
+                Text(text = project.tags.joinToString("  ·  "), color = Ink)
             }
 
             if (project.notes.isNotBlank()) {
                 SectionLabel("Notes")
-                Text(text = project.notes, color = Color.White)
+                Text(text = project.notes, color = Ink)
             }
 
             Spacer(modifier = Modifier.height(28.dp))
-            GradientButton(text = "Edit project", onClick = onEdit)
+            FolioButton(text = "Edit project", onClick = onEdit)
             Spacer(modifier = Modifier.height(12.dp))
             val deleteShape = RoundedCornerShape(27.dp)
             Box(
@@ -382,8 +384,8 @@ fun ProjectDetailScreen(
                     .fillMaxWidth()
                     .height(54.dp)
                     .clip(deleteShape)
-                    .background(GlassFill)
-                    .border(1.dp, ErrorRed, deleteShape)
+                    .background(PaperCard)
+                    .border(1.5.dp, ErrorRed, deleteShape)
                     .clickable { confirmDelete = true },
                 contentAlignment = Alignment.Center
             ) {
@@ -401,9 +403,9 @@ fun ProjectDetailScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            containerColor = Color(0xFF0E1A3D),
-            title = { Text(text = "Delete this project?", color = Color.White) },
-            text = { Text(text = "This cannot be undone.", color = TextSoft) },
+            containerColor = PaperCard,
+            title = { Text(text = "Delete this project?", color = Ink) },
+            text = { Text(text = "This cannot be undone.", color = InkSoft) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
@@ -414,7 +416,7 @@ fun ProjectDetailScreen(
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) {
-                    Text(text = "Cancel", color = Cyan)
+                    Text(text = "Cancel", color = FolioBlue)
                 }
             }
         )
@@ -513,9 +515,9 @@ fun ProjectFormScreen(existing: Project?, state: FolioState, onDone: () -> Unit)
             }
             Spacer(modifier = Modifier.height(14.dp))
 
-            GlassField(title, { title = it }, "Project title")
+            PaperField(title, { title = it }, "Project title")
             Spacer(modifier = Modifier.height(12.dp))
-            GlassTextArea(description, { description = it }, "Short description")
+            PaperTextArea(description, { description = it }, "Short description")
 
             SectionLabel("Status")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -531,23 +533,23 @@ fun ProjectFormScreen(existing: Project?, state: FolioState, onDone: () -> Unit)
             // Links only appear once the project has started
             if (started) {
                 SectionLabel("Links (all optional)")
-                GlassField(githubUrl, { githubUrl = it }, "GitHub link, https://github.com/...")
+                PaperField(githubUrl, { githubUrl = it }, "GitHub link, https://github.com/...")
                 Spacer(modifier = Modifier.height(10.dp))
-                GlassField(demoUrl, { demoUrl = it }, "Live demo or website link")
+                PaperField(demoUrl, { demoUrl = it }, "Live demo or website link")
                 Spacer(modifier = Modifier.height(10.dp))
-                GlassField(otherUrl, { otherUrl = it }, "Other link")
+                PaperField(otherUrl, { otherUrl = it }, "Other link")
                 Spacer(modifier = Modifier.height(14.dp))
             } else {
                 Spacer(modifier = Modifier.height(14.dp))
             }
 
-            GlassField(tags, { tags = it }, "Tools and tags, separated by commas")
+            PaperField(tags, { tags = it }, "Tools and tags, separated by commas")
             Spacer(modifier = Modifier.height(12.dp))
             if (started) {
-                GlassField(startDate, { startDate = it }, "Started, for example Oct 2026")
+                PaperField(startDate, { startDate = it }, "Started, for example Oct 2026")
                 Spacer(modifier = Modifier.height(12.dp))
             }
-            GlassTextArea(notes, { notes = it }, "Notes: what you learned, what is left")
+            PaperTextArea(notes, { notes = it }, "Notes: what you learned, what is left")
 
             if (error != null) {
                 Spacer(modifier = Modifier.height(12.dp))
@@ -555,7 +557,7 @@ fun ProjectFormScreen(existing: Project?, state: FolioState, onDone: () -> Unit)
             }
 
             Spacer(modifier = Modifier.height(20.dp))
-            GradientButton(
+            FolioButton(
                 text = "Save",
                 onClick = {
                     val links = if (started) {
